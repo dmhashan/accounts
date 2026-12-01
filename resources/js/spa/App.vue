@@ -9,19 +9,22 @@
 
     <AppMobileDrawer :open="mobileMenuOpen" @close="mobileMenuOpen = false" />
 
+    <AppRouteDrawer :open="drawerOpen" @close="closeRouteDrawer" />
+
     <div class="app-shell-viewport relative flex min-w-0 flex-1 flex-col overflow-hidden">
       <AppMobileTopBar :menu-open="mobileMenuOpen" @open-menu="mobileMenuOpen = true" />
       <div v-if="routeLoader.loading" class="app-progress-bar shrink-0" />
 
       <main class="app-main">
         <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <RouterView />
+          <!-- While a form drawer is open, the page underneath keeps rendering its own route. -->
+          <AppBaseRouteView :route="baseRoute" :view-key="baseKey" />
         </div>
       </main>
     </div>
 
     <!-- AssistiveTouch -->
-    <AssistiveTouchButton :hidden="mobileMenuOpen" :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
+    <AssistiveTouchButton :hidden="mobileMenuOpen || drawerOpen" :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
 
     <div
       v-if="assistiveFeedback.show"
@@ -59,8 +62,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
   Calculator,
   LayoutDashboard,
@@ -77,12 +80,15 @@ import {
 import AppSidebar from './layout/AppSidebar.vue';
 import AppMobileDrawer from './layout/AppMobileDrawer.vue';
 import AppMobileTopBar from './layout/AppMobileTopBar.vue';
+import AppRouteDrawer from './layout/AppRouteDrawer.vue';
+import AppBaseRouteView from './layout/AppBaseRouteView.vue';
 import AssistiveTouchButton from './components/AssistiveTouchButton.vue';
 import CalculatorModal from './components/CalculatorModal.vue';
 import AppConfirmModal from './components/AppConfirmModal.vue';
-import { apiRequest } from './composables/useApiClient';
+import { apiMutationCount, apiRequest } from './composables/useApiClient';
 import { useAppContext } from './composables/useAppContext';
 import { routeLoader } from './routeLoader';
+import { drawerParentPath } from './router';
 
 const mobileMenuOpen = ref(false);
 const calculatorOpen = ref(false);
@@ -94,7 +100,40 @@ const doorKeepUnlocked = ref(false);
 const assistiveFeedback = ref({ show: false, type: 'success', message: '' });
 const appContext = useAppContext();
 const router = useRouter();
+const route = useRoute();
 let assistiveFeedbackTimer = null;
+
+// ── Form drawers ────────────────────────────────────────────────────────────
+// Routes marked meta.drawer (router.js) open in a side drawer over the page you
+// were on. That page stays mounted, and reloads only if the form saved something.
+const lastBaseRoute = shallowRef(null);
+const baseKey = ref(0);
+const drawerOpen = computed(() => Boolean(route.meta?.drawer));
+let mutationsAtOpen = 0;
+
+const baseRoute = computed(() => {
+  if (!drawerOpen.value) return router.currentRoute.value;
+  return lastBaseRoute.value ?? router.resolve(drawerParentPath(route));
+});
+
+watch(() => route.fullPath, () => {
+  if (!route.meta?.drawer && route.matched.length) lastBaseRoute.value = router.currentRoute.value;
+}, { immediate: true });
+
+watch(drawerOpen, (open) => {
+  if (open) {
+    mutationsAtOpen = apiMutationCount.value;
+    mobileMenuOpen.value = false;
+  } else if (apiMutationCount.value !== mutationsAtOpen) {
+    baseKey.value += 1;
+  }
+}, { immediate: true });
+
+function closeRouteDrawer() {
+  const target = baseRoute.value.fullPath;
+  if (window.history.state?.back === target) router.back();
+  else router.replace(target);
+}
 
 function showAssistiveFeedback(type, message) {
   assistiveFeedback.value = { show: true, type, message };
@@ -205,10 +244,8 @@ const assistiveActions = computed(() => {
       label: 'Membership Payment',
       icon: WalletCards,
       color: 'blue',
-      handler: () => router.push({
-        path: '/accounting/payments',
-        query: { action: 'membership', open: Date.now() },
-      }),
+      // Opens as a drawer over the current page.
+      handler: () => router.push('/accounting/payments/membership'),
     });
   }
 

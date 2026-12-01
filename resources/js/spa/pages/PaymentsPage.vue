@@ -872,8 +872,8 @@
     </AppConfirmModal>
 
     <!-- Membership payment modal -->
-    <Teleport to="body">
-      <div v-if="memModalOpen" class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 overflow-y-auto">
+    <AppDrawer :open="memModalOpen" @close="closeMembershipModal">
+      <div class="app-page-scroll">
         <PaymentMembershipForm
           :accounts="metaAccounts"
           :payment-methods="metaPaymentMethods"
@@ -885,11 +885,11 @@
           @cancel="closeMembershipModal"
         />
       </div>
-    </Teleport>
+    </AppDrawer>
 
     <!-- Other payment modal -->
-    <Teleport to="body">
-      <div v-if="otherModalOpen" class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 overflow-y-auto">
+    <AppDrawer :open="otherModalOpen" @close="closeOtherModal">
+      <div class="app-page-scroll">
         <PaymentOtherForm
           :accounts="metaAccounts"
           :payment-methods="metaPaymentMethods"
@@ -901,11 +901,12 @@
           @cancel="closeOtherModal"
         />
       </div>
-    </Teleport>
+    </AppDrawer>
   </section>
 </template>
 
 <script setup>
+import AppDrawer from '../components/AppDrawer.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { CreditCard, Plus, Tag, X, Check } from 'lucide-vue-next';

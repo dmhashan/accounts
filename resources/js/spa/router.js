@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter, createWebHashHistory, loadRouteLocation } from 'vue-router';
 import { routeLoader } from './routeLoader';
 
 const DashboardPage = () => import('./pages/DashboardPage.vue');
@@ -75,6 +75,7 @@ const FormBuilderFormPage = () => import('./pages/FormBuilderFormPage.vue');
 const FormSubmissionsPage = () => import('./pages/FormSubmissionsPage.vue');
 const CampaignsPage = () => import('./pages/CampaignsPage.vue');
 const CampaignFormPage = () => import('./pages/CampaignFormPage.vue');
+const MembershipPaymentPage = () => import('./pages/MembershipPaymentPage.vue');
 
 const routes = [
     { path: '/', redirect: '/dashboard' },
@@ -190,6 +191,7 @@ const routes = [
     { path: '/accounting', redirect: '/accounting/payments' },
     { path: '/accounting/payments', component: PaymentsPage, meta: { title: 'Payments' } },
     { path: '/accounting/payments/new', component: PaymentFormPage, meta: { title: 'New Payment' } },
+    { path: '/accounting/payments/membership', component: MembershipPaymentPage, meta: { title: 'Membership Payment' } },
     { path: '/accounting/payments/:id(\\d+)', component: PaymentViewPage, meta: { title: 'Payment' } },
     { path: '/accounting/payments/:id(\\d+)/edit', component: PaymentFormPage, meta: { title: 'Edit Payment' } },
     { path: '/accounting/expenses', component: ExpensesPage, meta: { title: 'Expenses' } },
@@ -236,6 +238,63 @@ const routes = [
     { path: '/campaigns/:id(\\d+)/edit', redirect: to => `/settings/campaigns/${to.params.id}/edit` },
 ];
 
+/**
+ * Add/edit forms that open as a side drawer over the page you were on, instead of
+ * replacing it. 'md' = 480px wide, 'lg' = 640px (forms with many fields).
+ * POS, roles, and builder-style editors (programs, forms, campaigns, events,
+ * notifications) stay full pages.
+ */
+const DRAWER_ROUTES = {
+    '/users/new': 'md',
+    '/users/:id/edit': 'md',
+    '/members/new': 'lg',
+    '/members/:id/edit': 'lg',
+    '/inventory/products/new': 'lg',
+    '/inventory/products/:id/edit': 'lg',
+    '/inventory/stock/new': 'lg',
+    '/inventory/stock/:id/edit': 'lg',
+    '/settings/accounts/new': 'md',
+    '/settings/accounts/:id(\\d+)/edit': 'md',
+    '/workout/exercises/new': 'lg',
+    '/workout/exercises/:id/edit': 'lg',
+    '/workout/assignments/new': 'md',
+    '/workout/assignments/:id/edit': 'md',
+    '/accounting/payments/new': 'md',
+    '/accounting/payments/membership': 'md',
+    '/accounting/payments/:id(\\d+)/edit': 'md',
+    '/accounting/expenses/new': 'md',
+    '/accounting/expenses/:id(\\d+)/edit': 'md',
+    '/accounting/transfers/new': 'md',
+    '/accounting/transfers/:id(\\d+)/edit': 'md',
+    '/accounting/adjustments/new': 'md',
+    '/accounting/adjustments/:id(\\d+)/edit': 'md',
+    '/employees/new': 'lg',
+    '/employees/:id(\\d+)/edit': 'lg',
+};
+
+routes.forEach((record) => {
+    const size = DRAWER_ROUTES[record.path];
+    if (size) record.meta = { ...record.meta, drawer: { size } };
+});
+
+/**
+ * The page shown under a drawer when it is opened directly (link, refresh): the
+ * nearest parent path that is a real page, e.g. /inventory/products/new -> /inventory.
+ */
+export function drawerParentPath(route) {
+    const segments = route.path.split('/').filter(Boolean);
+    while (segments.length > 1) {
+        segments.pop();
+        const candidate = '/' + segments.join('/');
+        const resolved = router.resolve(candidate);
+        const record = resolved.matched[resolved.matched.length - 1];
+        if (record?.components?.default && !record.meta?.drawer && !/\/:[^/]+$/.test(record.path)) {
+            return candidate;
+        }
+    }
+    return '/dashboard';
+}
+
 const router = createRouter({
     history: createWebHashHistory(),
     routes,
@@ -246,6 +305,17 @@ router.beforeEach((to, from, next) => {
         routeLoader.loading = true;
     }
     next();
+});
+
+router.beforeResolve(async (to) => {
+    if (to.meta?.drawer) {
+        try {
+            // Lazy page components must be loaded before a RouterView can render them via :route.
+            await loadRouteLocation(router.resolve(drawerParentPath(to)));
+        } catch {
+            // The drawer still opens; the page underneath falls back to the dashboard.
+        }
+    }
 });
 
 router.afterEach(() => {

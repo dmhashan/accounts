@@ -966,3 +966,114 @@
         display: none;
     }
 }
+
+/* ── Form drawer (AppDrawer) ─────────────────────────────────────────────────
+   Phone: full-height sheet. Tablet/desktop: right-hand panel, 480px or 640px. */
+.app-drawer-backdrop {
+    background: rgb(2 6 23 / 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.app-drawer-panel {
+    width: 100%;
+    align-self: flex-end;
+    height: calc(100% - 0.5rem - var(--app-safe-area-top));
+    padding: 0.75rem 0.75rem calc(0.75rem + var(--app-safe-area-bottom));
+    background: var(--shell-bg);
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -12px 48px -12px rgb(0 0 0 / 0.45);
+    outline: none;
+    overflow: hidden;
+    /* No fill-mode: the panel must end with no transform so fixed-position
+       dialogs inside it still cover the whole screen. */
+    animation: app-drawer-up 260ms cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+
+@media (min-width: 640px) {
+    .app-drawer-panel {
+        max-width: 30rem;
+        align-self: stretch;
+        height: 100%;
+        padding: 1rem;
+        border-radius: 1.25rem 0 0 1.25rem;
+        box-shadow: -16px 0 48px -16px rgb(0 0 0 / 0.45);
+        animation-name: app-drawer-in;
+    }
+
+    .app-drawer-panel[data-size='lg'] {
+        max-width: 40rem;
+    }
+}
+
+.app-drawer-enter-active .app-drawer-backdrop,
+.app-drawer-leave-active .app-drawer-backdrop {
+    transition: opacity 200ms ease;
+}
+
+.app-drawer-enter-from .app-drawer-backdrop,
+.app-drawer-leave-to .app-drawer-backdrop {
+    opacity: 0;
+}
+
+.app-drawer-leave-active .app-drawer-panel {
+    transition: transform 180ms ease-in, opacity 180ms ease-in;
+}
+
+.app-drawer-leave-to .app-drawer-panel {
+    opacity: 0;
+    transform: translateY(2rem);
+}
+
+@media (min-width: 640px) {
+    .app-drawer-leave-to .app-drawer-panel {
+        transform: translateX(2rem);
+    }
+}
+
+@keyframes app-drawer-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes app-drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-drawer-panel { animation: none; }
+}
+
+/* Page layouts inside a drawer: fill the panel and scroll inside it. */
+.app-drawer-panel > .app-page-frame,
+.app-drawer-panel > section {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* Modal-style form panels (payment forms, temp member) sit flush in the drawer. */
+.app-drawer-panel .app-overlay-panel {
+    max-width: none;
+    margin: 0;
+}
+
+/* Forms laid out for a full page collapse to one column in a 480px drawer,
+   and to at most two in a 640px drawer. */
+.app-drawer-panel :is(.sm\:grid-cols-3, .sm\:grid-cols-4, .md\:grid-cols-2, .md\:grid-cols-3, .md\:grid-cols-4, .lg\:grid-cols-2, .lg\:grid-cols-3, .lg\:grid-cols-4, .xl\:grid-cols-2, .xl\:grid-cols-3, .xl\:grid-cols-4) {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+    .app-drawer-panel[data-size='lg'] :is(.md\:grid-cols-2, .md\:grid-cols-3, .md\:grid-cols-4, .lg\:grid-cols-2, .lg\:grid-cols-3, .lg\:grid-cols-4, .xl\:grid-cols-2, .xl\:grid-cols-3, .xl\:grid-cols-4) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.app-drawer-panel :is(.md\:col-span-2, .md\:col-span-3, .md\:col-span-4, .lg\:col-span-2, .lg\:col-span-3, .lg\:col-span-4, .sm\:col-span-2, .sm\:col-span-3) {
+    grid-column: 1 / -1;
+}
+
+/* The Assistive Touch orb steps aside while a drawer is open. */
+.app-drawer-open .assistive-touch {
+    visibility: hidden;
+}

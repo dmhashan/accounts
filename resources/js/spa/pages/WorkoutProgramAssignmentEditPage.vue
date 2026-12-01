@@ -38,12 +38,13 @@
         </div>
 
         <div class="flex justify-end gap-3">
-          <RouterLink
-            to="/workout?tab=assignments"
+          <button
+            type="button"
             class="px-4 py-2 rounded-lg text-sm text-secondary-700 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700"
+            @click="formDrawer.cancel('/workout?tab=assignments')"
           >
             Cancel
-          </RouterLink>
+          </button>
           <button
             type="submit"
             :disabled="submitting"
@@ -58,8 +59,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { apiRequest } from '../composables/useApiClient';
 import AppFormField from '../components/forms/AppFormField.vue';
@@ -67,7 +69,7 @@ import AppFormDateInput from '../components/forms/AppFormDateInput.vue';
 import AppSearchableDropdown from '../components/forms/AppSearchableDropdown.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 
 const id = Number(route.params.id);
 
@@ -125,7 +127,7 @@ async function submit() {
                 effective_date: form.value.effective_date,
             },
         });
-        router.push('/workout?tab=assignments');
+        formDrawer.finish('/workout?tab=assignments');
     } catch (error) {
         formError.value = error?.response?.data?.message || 'Failed to update assignment.';
     } finally {

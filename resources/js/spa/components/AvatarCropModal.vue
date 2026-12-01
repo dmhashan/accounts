@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75" @mousedown.self="cancel">
+    <div class="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-black/75" @mousedown.self="cancel">
       <div
         class="bg-white dark:bg-secondary-900 rounded-2xl shadow-2xl w-full max-w-[360px] overflow-hidden flex flex-col"
       >

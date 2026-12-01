@@ -50,8 +50,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import AppFormField from '../components/forms/AppFormField.vue';
@@ -59,7 +60,7 @@ import AppFormInput from '../components/forms/AppFormInput.vue';
 import AppSearchableDropdown from '../components/forms/AppSearchableDropdown.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const isEdit = computed(() => Boolean(route.params.id));
 
 const roles = ref([]);
@@ -108,7 +109,7 @@ async function submit() {
             await apiRequest('/api/users', { method: 'post', data: payload });
         }
 
-        router.push('/users');
+        formDrawer.finish('/users');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save user.';
     } finally {
