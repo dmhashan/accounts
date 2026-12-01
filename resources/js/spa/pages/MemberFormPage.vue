@@ -7,16 +7,60 @@
         {{ errorMessage }}
       </div>
 
-      <form class="space-y-4" @submit.prevent="submit">
-        <!-- Personal Details -->
+      <form ref="formRef" class="space-y-4" @submit.prevent="submit()">
+        <!-- Essentials: all a new member needs -->
         <div class="app-surface rounded-2xl p-5 md:p-6">
           <h2 class="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-widest mb-4">
-            Personal Details
+            Essentials
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <AppFormField label="Full Name" required>
-              <AppFormInput v-model="form.name" required />
+              <AppFormInput v-model="form.name" required autocomplete="off" />
             </AppFormField>
+            <AppFormField label="Phone Number" required>
+              <AppFormPhoneInput v-model="form.phone_number" required />
+            </AppFormField>
+            <AppFormField label="Payment Plan" required>
+              <AppSearchableDropdown
+                v-model="form.payment_plan_id"
+                :options="paymentPlans"
+                :option-label="option => option.name"
+                :option-key="option => option.id"
+                placeholder="Select payment plan"
+                no-results-text="No plans found."
+                searchable
+                required
+              />
+            </AppFormField>
+            <AppFormField label="Price" required>
+              <AppFormInput
+                v-model="form.price"
+                type="number"
+                step="0.01"
+                min="0"
+                readonly
+                required
+              />
+            </AppFormField>
+          </div>
+        </div>
+
+        <!-- Everything else is optional; collapsed when adding a member -->
+        <div class="app-surface rounded-2xl">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left md:px-6"
+            :aria-expanded="showMore"
+            aria-controls="member-more-details"
+            @click="showMore = !showMore"
+          >
+            <span>
+              <span class="block text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-widest">More details</span>
+              <span class="mt-0.5 block text-xs text-secondary-400 dark:text-secondary-500">NIC, gender, birthday, email, address, admission fee, joined date</span>
+            </span>
+            <ChevronDown class="h-5 w-5 shrink-0 text-secondary-400 transition-transform" :class="showMore ? 'rotate-180' : ''" />
+          </button>
+          <div v-show="showMore" id="member-more-details" class="grid grid-cols-1 md:grid-cols-2 gap-4 px-5 pb-5 md:px-6 md:pb-6">
             <AppFormField label="NIC" optional>
               <AppFormInput v-model="form.nic" placeholder="Old (9+V/X) or New (12 digits)" />
               <div v-if="nicValidation.status === 'valid'" class="mt-1.5 flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
@@ -28,7 +72,7 @@
                 <span>{{ nicValidation.message }}</span>
               </div>
             </AppFormField>
-            <AppFormField label="Gender" required>
+            <AppFormField label="Gender" optional>
               <AppSearchableDropdown
                 v-model="form.gender"
                 :options="[
@@ -40,26 +84,16 @@
                 placeholder="Select gender"
                 no-results-text="No gender found."
                 :searchable="false"
-                required
               />
             </AppFormField>
-            <AppFormField label="Date of Birth" required>
-              <AppFormDateInput v-model="form.date_of_birth" required />
+            <AppFormField label="Date of Birth" optional>
+              <AppFormDateInput v-model="form.date_of_birth" />
+              <p v-if="age !== null" class="mt-1 text-xs text-secondary-500 dark:text-secondary-400">
+                Age {{ age }}
+              </p>
             </AppFormField>
-          </div>
-        </div>
-
-        <!-- Contact Details -->
-        <div class="app-surface rounded-2xl p-5 md:p-6">
-          <h2 class="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-widest mb-4">
-            Contact Details
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <AppFormField label="Email" optional>
               <AppFormInput v-model="form.email" type="email" />
-            </AppFormField>
-            <AppFormField label="Phone Number" required>
-              <AppFormPhoneInput v-model="form.phone_number" required />
             </AppFormField>
             <div class="md:col-span-2 flex flex-col sm:flex-row gap-4">
               <label class="flex items-center gap-3 cursor-pointer select-none group">
@@ -115,37 +149,6 @@
             <AppFormField label="Address" class="md:col-span-2" optional>
               <AppFormTextarea v-model="form.address" rows="2" />
             </AppFormField>
-          </div>
-        </div>
-
-        <!-- Payment Details -->
-        <div class="app-surface rounded-2xl p-5 md:p-6">
-          <h2 class="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-widest mb-4">
-            Payment Details
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AppFormField label="Payment Plan" required>
-              <AppSearchableDropdown
-                v-model="form.payment_plan_id"
-                :options="paymentPlans"
-                :option-label="option => option.name"
-                :option-key="option => option.id"
-                placeholder="Select payment plan"
-                no-results-text="No plans found."
-                searchable
-                required
-              />
-            </AppFormField>
-            <AppFormField label="Price" required>
-              <AppFormInput
-                v-model="form.price"
-                type="number"
-                step="0.01"
-                min="0"
-                readonly
-                required
-              />
-            </AppFormField>
             <AppFormField label="Admission Fee" optional>
               <AppFormInput
                 v-model="form.admission_fee"
@@ -154,15 +157,6 @@
                 min="0"
               />
             </AppFormField>
-          </div>
-        </div>
-
-        <!-- Other Details -->
-        <div class="app-surface rounded-2xl p-5 md:p-6">
-          <h2 class="text-xs font-semibold text-secondary-500 dark:text-secondary-400 uppercase tracking-widest mb-4">
-            Other Details
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <AppFormField label="Joined Date" required>
               <AppFormDateInput v-model="form.joined_date" required />
             </AppFormField>
@@ -172,10 +166,31 @@
           </div>
         </div>
 
-        <div class="flex justify-end pb-2">
-          <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg" :disabled="submitting">
-            {{ submitting ? 'Saving...' : (isEdit ? 'Update Member' : 'Create Member') }}
-          </button>
+        <div class="member-form-actions">
+          <template v-if="isEdit">
+            <button type="submit" class="h-12 px-5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold disabled:opacity-60" :disabled="submitting">
+              {{ submitting ? 'Saving...' : 'Update Member' }}
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              class="h-12 px-5 rounded-xl border border-secondary-300 dark:border-secondary-700 text-secondary-700 dark:text-secondary-200 font-semibold disabled:opacity-60"
+              :disabled="submitting"
+              @click="submit()"
+            >
+              Save
+            </button>
+            <button
+              v-if="canTakePayment"
+              type="button"
+              class="h-12 px-5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold disabled:opacity-60"
+              :disabled="submitting"
+              @click="submit({ takePayment: true })"
+            >
+              {{ submitting ? 'Saving...' : 'Save & take payment' }}
+            </button>
+          </template>
         </div>
       </form>
     </div>
@@ -183,10 +198,12 @@
 </template>
 
 <script setup>
+import { ageFromBirthday } from '../utils/age';
 import { computed, onMounted, ref, watch } from 'vue';
-import { CheckCircle, AlertCircle } from 'lucide-vue-next';
+import { CheckCircle, AlertCircle, ChevronDown } from 'lucide-vue-next';
 import { useRoute, useRouter } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
+import { useAppContext } from '../composables/useAppContext';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import AppFormField from '../components/forms/AppFormField.vue';
 import AppFormInput from '../components/forms/AppFormInput.vue';
@@ -197,7 +214,12 @@ import AppFormTextarea from '../components/forms/AppFormTextarea.vue';
 
 const route = useRoute();
 const router = useRouter();
+const appContext = useAppContext();
 const isEdit = computed(() => Boolean(route.params.id));
+// Only name, phone and plan are needed to add a member; the rest starts folded away.
+const showMore = ref(isEdit.value);
+const formRef = ref(null);
+const canTakePayment = computed(() => Boolean(appContext.permissions?.paymentsManage));
 const submitting = ref(false);
 const errorMessage = ref('');
 const paymentPlans = ref([]);
@@ -274,6 +296,9 @@ watch(nicValidation, (validation) => {
     }
 });
 
+/** Age is shown only when the birthday is known. */
+const age = computed(() => ageFromBirthday(form.value.date_of_birth));
+
 watch(() => form.value.payment_plan_id, (planId) => {
     const plan = paymentPlans.value.find(p => p.id === planId);
     form.value.price = plan ? plan.price : '';
@@ -299,7 +324,10 @@ async function loadPaymentPlans() {
     paymentPlans.value = response?.data ?? [];
 }
 
-async function submit() {
+async function submit({ takePayment = false } = {}) {
+    // Buttons outside the native submit path still need the browser's required-field check.
+    if (formRef.value && !formRef.value.reportValidity()) return;
+
     submitting.value = true;
     errorMessage.value = '';
 
@@ -308,6 +336,9 @@ async function submit() {
         const payload = {
             ...form.value,
             email: form.value.email?.trim() || null,
+            nic: form.value.nic?.trim() || null,
+            gender: form.value.gender || null,
+            date_of_birth: form.value.date_of_birth || null,
         };
 
         if (isEdit.value) {
@@ -315,6 +346,12 @@ async function submit() {
         } else {
             const response = await apiRequest('/api/members', { method: 'post', data: payload });
             memberId = response?.data?.id;
+        }
+
+        if (takePayment && memberId) {
+            // Straight into the membership payment drawer with this member picked.
+            router.push({ path: '/accounting/payments/membership', query: { member: memberId } });
+            return;
         }
 
         router.push(memberId ? `/members/${memberId}` : '/members');

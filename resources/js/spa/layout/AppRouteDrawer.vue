@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import { computed, provide, ref } from 'vue';
+import { computed, provide, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AppDrawer from '../components/AppDrawer.vue';
 import { FORM_DRAWER_KEY } from '../composables/useFormDrawer';
@@ -37,6 +37,9 @@ function close(options = {}) {
     drawerRef.value?.markClean?.();
     emit('close', options);
 }
+
+// Moving from one drawer form to the next (e.g. "Save & take payment") starts clean.
+watch(() => route.fullPath, () => drawerRef.value?.markClean?.());
 
 provide(FORM_DRAWER_KEY, {
     // Form close buttons skip the unsaved-changes prompt only after a save.

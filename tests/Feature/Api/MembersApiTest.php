@@ -338,6 +338,43 @@ class MembersApiTest extends ApiRouteTestCase
         ]);
     }
 
+    public function testMembersStoreRouteOnlyNeedsNamePhoneAndPlan(): void
+    {
+        $this->createRole('member');
+        $this->actingAsUser(['users.view', 'users.create']);
+
+        $payload = $this->memberPayload([
+            'email' => null,
+            'gender' => null,
+            'nic' => null,
+            'date_of_birth' => null,
+            'address' => null,
+            'admission_fee' => null,
+            'comment' => null,
+        ]);
+
+        $response = $this->postJson('/api/members', $payload);
+
+        $response->assertCreated();
+
+        $this->assertDatabaseHas('members', [
+            'id' => $response->json('data.id'),
+            'name' => 'John Doe',
+            'gender' => null,
+            'date_of_birth' => null,
+        ]);
+    }
+
+    public function testMembersStoreRouteStillRequiresPhone(): void
+    {
+        $this->createRole('member');
+        $this->actingAsUser(['users.view', 'users.create']);
+
+        $this->postJson('/api/members', $this->memberPayload(['phone_number' => null]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['phone_number']);
+    }
+
     public function testMembersStoreRouteSendsWelcomeNotificationWithConfiguredLinks(): void
     {
         $this->createRole('member');

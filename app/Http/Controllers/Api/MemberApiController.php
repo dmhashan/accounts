@@ -68,7 +68,7 @@ class MemberApiController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
-            'gender' => ['required', 'in:male,female'],
+            'gender' => ['nullable', 'in:male,female'],
             'email' => [
                 'nullable',
                 'email',
@@ -80,7 +80,7 @@ class MemberApiController extends Controller
             'allow_whatsapp' => ['boolean'],
             'whatsapp_number' => ['nullable', 'string', 'max:20'],
             'nic' => ['nullable', 'string', 'max:50'],
-            'date_of_birth' => ['required', 'date', 'before_or_equal:today'],
+            'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
             'address' => ['nullable', 'string', 'max:1000'],
             'admission_fee' => ['nullable', 'numeric', 'min:0'],
             'payment_plan_id' => ['required', 'integer', 'exists:payment_plans,id'],
@@ -150,14 +150,14 @@ class MemberApiController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
-            'gender' => ['required', 'in:male,female'],
+            'gender' => ['nullable', 'in:male,female'],
             'email' => ['nullable', 'email', $memberEmailRule, $userEmailRule],
             'phone_number' => ['required', 'string', 'max:20'],
             'allow_sms' => ['boolean'],
             'allow_whatsapp' => ['boolean'],
             'whatsapp_number' => ['nullable', 'string', 'max:20'],
             'nic' => ['nullable', 'string', 'max:50'],
-            'date_of_birth' => ['required', 'date', 'before_or_equal:today'],
+            'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
             'address' => ['nullable', 'string', 'max:1000'],
             'admission_fee' => ['nullable', 'numeric', 'min:0'],
             'payment_plan_id' => ['required', 'integer', 'exists:payment_plans,id'],
