@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\MemberAttendance;
 use App\Models\Tenant;
 use App\Services\MediaStorageService;
+use App\Services\MemberOnboardingService;
 use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -68,24 +69,26 @@ class MemberApiController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
-            'gender' => ['nullable', 'in:male,female'],
+            'gender' => ['required', 'in:male,female'],
             'email' => [
                 'nullable',
                 'email',
                 Rule::unique('members'),
                 Rule::unique('users'),
             ],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'phone_number' => ['nullable', 'string', 'max:20'],
             'allow_sms' => ['boolean'],
             'allow_whatsapp' => ['boolean'],
             'whatsapp_number' => ['nullable', 'string', 'max:20'],
             'nic' => ['nullable', 'string', 'max:50'],
-            'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
+            'date_of_birth' => ['required', 'date', 'after:1900-01-01', 'before_or_equal:today'],
             'address' => ['nullable', 'string', 'max:1000'],
             'admission_fee' => ['nullable', 'numeric', 'min:0'],
             'payment_plan_id' => ['required', 'integer', 'exists:payment_plans,id'],
             'joined_date' => ['required', 'date'],
             'comment' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'date_of_birth.before_or_equal' => "Date of birth can't be in the future.",
         ]);
 
         $member = $this->memberService->store($tenant, $validated);
@@ -127,6 +130,9 @@ class MemberApiController extends Controller
 
         return response()->json([
             'data' => $this->memberService->show($member),
+            'onboarding' => [
+                'pending_forms' => app(MemberOnboardingService::class)->pendingFormsCount($member),
+            ],
             'permissions' => [
                 'edit' => $canEdit,
                 'verify' => $canEdit || $this->canVerifyCampaignMember($request, $member),
@@ -152,7 +158,7 @@ class MemberApiController extends Controller
             'name' => ['required', 'string', 'max:200'],
             'gender' => ['nullable', 'in:male,female'],
             'email' => ['nullable', 'email', $memberEmailRule, $userEmailRule],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'phone_number' => ['nullable', 'string', 'max:20'],
             'allow_sms' => ['boolean'],
             'allow_whatsapp' => ['boolean'],
             'whatsapp_number' => ['nullable', 'string', 'max:20'],

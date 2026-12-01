@@ -295,7 +295,7 @@
             ✕
           </button>
         </div>
-        <div class="overflow-y-auto flex-1 px-5 py-4 space-y-4" :dir="formFillDir">
+        <div class="overflow-y-auto flex-1 px-5 py-4 space-y-4">
           <!-- Step 1: Pick template -->
           <div v-if="formFillStep === 'pick'">
             <p class="text-sm text-secondary-600 dark:text-secondary-400 mb-3">
@@ -332,106 +332,7 @@
             <div v-if="formFillError" class="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm text-red-700 dark:text-red-200">
               {{ formFillError }}
             </div>
-            <div v-if="availableFormLanguages.length > 1" class="flex items-center gap-2">
-              <label class="text-xs font-medium text-secondary-500 dark:text-secondary-400 shrink-0">Language:</label>
-              <div class="flex flex-wrap gap-1.5">
-                <button
-                  v-for="lang in availableFormLanguages"
-                  :key="lang.code"
-                  type="button"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium border transition-colors"
-                  :class="formFillLanguage === lang.code
-                    ? 'bg-primary-600 border-primary-600 text-white'
-                    : 'border-secondary-300 dark:border-secondary-600 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-800'"
-                  @click="formFillLanguage = lang.code"
-                >
-                  {{ lang.label }}
-                </button>
-              </div>
-            </div>
-            <template v-for="field in resolvedFormFields" :key="field.id">
-              <div v-if="field.type === 'heading'">
-                <h3 class="text-base font-bold text-secondary-900 dark:text-white border-b border-secondary-200 dark:border-secondary-700 pb-1">
-                  {{ field.label }}
-                </h3>
-              </div>
-              <div v-else-if="field.type === 'paragraph'">
-                <pre class="text-sm text-secondary-500 dark:text-secondary-400 italic whitespace-pre-wrap font-sans">{{ field.label }}</pre>
-              </div>
-              <div v-else-if="field.type === 'checkbox'" class="flex items-start gap-2.5">
-                <input
-                  :id="`ff-${field.id}`"
-                  v-model="formFillResponses[field.id]"
-                  type="checkbox"
-                  class="mt-0.5 rounded border-secondary-300 dark:border-secondary-600 text-primary-600 focus:ring-primary-500 shrink-0"
-                />
-                <label :for="`ff-${field.id}`" class="text-sm text-secondary-700 dark:text-secondary-300">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-              </div>
-              <div v-else-if="field.type === 'radio'">
-                <p class="text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-2">
-                  {{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span>
-                </p>
-                <div class="space-y-1.5">
-                  <div v-for="opt in field.options" :key="opt" class="flex items-center gap-2">
-                    <input
-                      :id="`ff-${field.id}_${opt}`"
-                      v-model="formFillResponses[field.id]"
-                      type="radio"
-                      :name="`ff-${field.id}`"
-                      :value="opt"
-                      class="border-secondary-300 dark:border-secondary-600 text-primary-600 focus:ring-primary-500"
-                    />
-                    <label :for="`ff-${field.id}_${opt}`" class="text-sm text-secondary-700 dark:text-secondary-300">{{ opt }}</label>
-                  </div>
-                </div>
-              </div>
-              <div v-else-if="field.type === 'select'">
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <select v-model="formFillResponses[field.id]" class="w-full rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
-                  <option value="">
-                    {{ field.placeholder || 'Select…' }}
-                  </option>
-                  <option v-for="opt in field.options" :key="opt" :value="opt">
-                    {{ opt }}
-                  </option>
-                </select>
-              </div>
-              <div v-else-if="field.type === 'textarea'">
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <textarea
-                  v-model="formFillResponses[field.id]"
-                  rows="3"
-                  :placeholder="field.placeholder || ''"
-                  class="w-full rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
-                />
-              </div>
-              <div v-else-if="field.type === 'date'">
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <AppFormDateInput v-model="formFillResponses[field.id]" input-class="w-full rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
-              </div>
-              <div v-else-if="field.type === 'number'">
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <input
-                  v-model="formFillResponses[field.id]"
-                  type="number"
-                  :placeholder="field.placeholder || ''"
-                  class="w-full rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-              </div>
-              <div v-else-if="field.type === 'signature'">
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <AppSignaturePad v-model="formFillResponses[field.id]" :height="160" />
-              </div>
-              <div v-else>
-                <label class="block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-1">{{ field.label }}<span v-if="field.required" class="text-red-500 ml-0.5">*</span></label>
-                <input
-                  v-model="formFillResponses[field.id]"
-                  type="text"
-                  :placeholder="field.placeholder || ''"
-                  class="w-full rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-2 text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-              </div>
-            </template>
+            <FormTemplateFill v-model:language="formFillLanguage" :template="formFillTemplate" :responses="formFillResponses" />
           </template>
         </div>
         <div v-if="formFillStep === 'fill'" class="px-5 py-4 border-t border-secondary-100 dark:border-secondary-800 flex items-center justify-between gap-3 shrink-0">
@@ -458,12 +359,12 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { ref } from 'vue';
 import { ClipboardList, Upload, FileText, Eye, Trash2, Download, ChevronRight } from 'lucide-vue-next';
 import { apiRequest } from '../../composables/useApiClient';
 import AppConfirmModal from '../AppConfirmModal.vue';
-import AppSignaturePad from '../AppSignaturePad.vue';
-import AppFormDateInput from '../forms/AppFormDateInput.vue';
+import FormTemplateFill from '../forms/FormTemplateFill.vue';
+import { emptyResponses, firstMissingRequired } from '../../utils/formTemplateFill';
 
 const props = defineProps({
     memberId: { type: [Number, String], required: true },
@@ -657,46 +558,6 @@ const formFillResponses = ref({});
 const formFillSubmitting = ref(false);
 const formFillError = ref('');
 
-const FORM_LANGUAGES = [
-    { code: 'en', label: 'English' },
-    { code: 'si', label: 'සිංහල' },
-    { code: 'ta', label: 'தமிழ்' },
-    { code: 'fr', label: 'Français' },
-    { code: 'de', label: 'Deutsch' },
-    { code: 'es', label: 'Español' },
-    { code: 'pt', label: 'Português' },
-    { code: 'zh', label: '中文' },
-    { code: 'ja', label: '日本語' },
-    { code: 'ar', label: 'العربية' },
-];
-const RTL_LANGUAGES = ['ar'];
-const formFillDir = computed(() => RTL_LANGUAGES.includes(formFillLanguage.value) ? 'rtl' : 'ltr');
-
-const availableFormLanguages = computed(() => {
-    if (!formFillTemplate.value) return [FORM_LANGUAGES[0]];
-    const trans = formFillTemplate.value.translations ?? {};
-    return FORM_LANGUAGES.filter(l => l.code === 'en' || trans[l.code]);
-});
-
-const resolvedFormFields = computed(() => {
-    if (!formFillTemplate.value) return [];
-    const lang = formFillLanguage.value;
-    const trans = formFillTemplate.value.translations?.[lang]?.fields ?? {};
-    return (formFillTemplate.value.fields ?? []).map(field => {
-        const t = trans[field.id] ?? {};
-        return { ...field, label: t.label ?? field.label, options: t.options ?? field.options };
-    });
-});
-
-watch(formFillLanguage, () => {
-    if (!formFillTemplate.value) return;
-    for (const field of (formFillTemplate.value.fields ?? [])) {
-        if (field.type === 'radio' || field.type === 'select') {
-            formFillResponses.value[field.id] = '';
-        }
-    }
-});
-
 async function loadMemberForms() {
     try {
         const res = await apiRequest(`/api/members/${props.memberId}/form-submissions`);
@@ -728,27 +589,16 @@ function closeFormFillModal() {
 function selectFormTemplate(t) {
     formFillTemplate.value = t;
     formFillLanguage.value = 'en';
-    const responses = {};
-    (t.fields ?? []).forEach(f => {
-        if (!['heading', 'paragraph'].includes(f.type)) {
-            responses[f.id] = f.type === 'checkbox' ? false : '';
-        }
-    });
-    formFillResponses.value = responses;
+    formFillResponses.value = emptyResponses(t);
     formFillStep.value = 'fill';
 }
 
 async function submitFormFill() {
     formFillError.value = '';
-    for (const field of (formFillTemplate.value?.fields ?? [])) {
-        if (['heading', 'paragraph'].includes(field.type)) continue;
-        if (field.required) {
-            const val = formFillResponses.value[field.id];
-            if (val === '' || val === null || val === undefined || val === false) {
-                formFillError.value = `"${field.label}" is required.`;
-                return;
-            }
-        }
+    const missing = firstMissingRequired(formFillTemplate.value, formFillResponses.value);
+    if (missing) {
+        formFillError.value = `"${missing.label}" is required.`;
+        return;
     }
     formFillSubmitting.value = true;
     try {

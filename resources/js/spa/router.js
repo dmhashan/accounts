@@ -8,6 +8,7 @@ const UserFormPage = () => import('./pages/UserFormPage.vue');
 const MembersPage = () => import('./pages/MembersPage.vue');
 const MemberViewPage = () => import('./pages/MemberViewPage.vue');
 const MemberFormPage = () => import('./pages/MemberFormPage.vue');
+const MemberWelcomePage = () => import('./pages/MemberWelcomePage.vue');
 const RolesPage = () => import('./pages/RolesPage.vue');
 const RoleCreatePage = () => import('./pages/RoleCreatePage.vue');
 const RoleEditPage = () => import('./pages/RoleEditPage.vue');
@@ -89,6 +90,7 @@ const routes = [
     { path: '/members/temp', component: MembersPage, meta: { title: 'Temp Members' } },
     { path: '/members/new', component: MemberFormPage, meta: { title: 'New Member' } },
     { path: '/members/:id/edit', component: MemberFormPage, meta: { title: 'Edit Member' } },
+    { path: '/members/:id/welcome', component: MemberWelcomePage, meta: { title: 'New Member' } },
     { path: '/members/:id', name: 'members.view', component: MemberViewPage, meta: { title: 'Member Profile' } },
     { path: '/roles', component: RolesPage, meta: { title: 'Roles' } },
     { path: '/roles/new', component: RoleCreatePage, meta: { title: 'New Role' } },
@@ -249,6 +251,7 @@ const DRAWER_ROUTES = {
     '/users/:id/edit': 'md',
     '/members/new': 'lg',
     '/members/:id/edit': 'lg',
+    '/members/:id/welcome': 'lg',
     '/inventory/products/new': 'lg',
     '/inventory/products/:id/edit': 'lg',
     '/inventory/stock/new': 'lg',

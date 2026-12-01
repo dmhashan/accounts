@@ -48,6 +48,17 @@
             </RouterLink>
           </div>
 
+          <!-- Forms marked "Show after a member is added" that this member hasn't signed -->
+          <RouterLink
+            v-if="pendingForms > 0"
+            :to="`/members/${member.id}/welcome`"
+            class="mx-4 flex items-center gap-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+          >
+            <FileSignature class="h-5 w-5 shrink-0" />
+            <span class="flex-1 font-semibold">{{ pendingForms }} {{ pendingForms === 1 ? 'form' : 'forms' }} to sign</span>
+            <span class="text-xs font-semibold underline">Sign now</span>
+          </RouterLink>
+
           <!-- Tabs: labelled, sticky while scrolling, swipe for more -->
           <div class="member-tabs">
             <nav ref="tabsNavRef" class="member-tabs-scroll" aria-label="Member tabs">
@@ -155,7 +166,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AppConfirmModal from '../components/AppConfirmModal.vue';
-import { Banknote, CalendarDays, Cpu, Dumbbell, FileText, Ruler, ShoppingBag, UserRound, Wallet, WalletCards } from 'lucide-vue-next';
+import { Banknote, CalendarDays, Cpu, Dumbbell, FileSignature, FileText, Ruler, ShoppingBag, UserRound, Wallet, WalletCards } from 'lucide-vue-next';
 import { useRoute, useRouter } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
 import { useAppContext } from '../composables/useAppContext';
@@ -226,6 +237,7 @@ const paymentsTabRef = ref(null);
 const salesTabRef = ref(null);
 const workoutsTabRef = ref(null);
 const documentsTabRef = ref(null);
+const pendingForms = ref(0);
 const attendanceTabRef = ref(null);
 
 async function switchTab(id) {
@@ -266,6 +278,7 @@ async function loadMember() {
         const response = await apiRequest(`/api/members/${route.params.id}`);
         member.value = response.data || null;
         permissions.value = response.permissions || permissions.value;
+        pendingForms.value = Number(response.onboarding?.pending_forms ?? 0);
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to load member details.';
     } finally {
