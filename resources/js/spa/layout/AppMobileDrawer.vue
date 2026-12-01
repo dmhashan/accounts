@@ -8,11 +8,11 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div v-if="open" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-40 lg:hidden" @click="$emit('close')" />
+      <div v-if="open" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-40 md:hidden" @click="$emit('close')" />
     </Transition>
 
     <aside
-      class="app-surface app-sidebar-panel fixed inset-y-0 left-0 z-50 w-80 max-w-[92vw] border-r-0 transform transition-transform duration-300 lg:hidden flex flex-col"
+      class="app-surface app-sidebar-panel fixed inset-y-0 left-0 z-50 w-80 max-w-[92vw] border-r-0 transform transition-transform duration-300 md:hidden flex flex-col"
       :class="open ? 'translate-x-0' : '-translate-x-full'"
     >
       <!-- Header -->

@@ -132,8 +132,9 @@
         color-scheme: light;
         --app-safe-area-top: env(safe-area-inset-top, 0px);
         --app-safe-area-bottom: env(safe-area-inset-bottom, 0px);
-        --app-bottom-nav-height: 5.75rem;
-        --app-bottom-nav-clearance: calc(var(--app-bottom-nav-height) + var(--app-safe-area-bottom));
+        /* No bottom bar any more: navigation lives in the left rail/drawer on every device. */
+        --app-bottom-nav-height: 0rem;
+        --app-bottom-nav-clearance: var(--app-safe-area-bottom);
         --app-shell-bottom-padding: calc(var(--app-bottom-nav-clearance) + 1rem);
         --shell-bg: #f3f6f4;
         --shell-bg-accent: #dde7e2;
@@ -303,7 +304,7 @@
     }
 
     .app-main {
-        @apply flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-4 sm:px-4 md:px-6 md:pt-6 lg:py-6;
+        @apply flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4 md:px-5 md:pt-5 lg:px-6 lg:py-6;
         padding-bottom: var(--app-shell-bottom-padding);
     }
 
@@ -945,4 +946,23 @@
 @keyframes app-sheet-in {
     from { transform: translateY(1.5rem); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
+}
+
+/* Phone top bar (replaces the bottom navigation bar below 768px) */
+.app-mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    min-height: calc(3.25rem + var(--app-safe-area-top));
+    padding: var(--app-safe-area-top) 0.5rem 0 0.25rem;
+    background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+    border-bottom: 1px solid var(--surface-border);
+    backdrop-filter: blur(12px);
+}
+
+@media (min-width: 768px) {
+    .app-mobile-topbar {
+        display: none;
+    }
 }

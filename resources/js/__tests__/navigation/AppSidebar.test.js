@@ -48,11 +48,11 @@ describe('AppSidebar compact rail', () => {
         document.body.innerHTML = '';
     });
 
-    it('starts as an icon rail on 1024–1279px screens and reaches sub-pages through a flyout', async () => {
+    it('starts as an icon rail on 768–1279px screens (iPad portrait and landscape) and reaches sub-pages through a flyout', async () => {
         setViewport(true);
         wrapper = mountSidebar();
 
-        expect(wrapper.find('aside').classes()).toContain('lg:w-[6.25rem]');
+        expect(wrapper.find('aside').classes()).toContain('md:w-[5.5rem]');
         expect(wrapper.text()).not.toContain('Temp Members');
 
         await wrapper.get('button[aria-label="Members"]').trigger('click');
@@ -66,7 +66,7 @@ describe('AppSidebar compact rail', () => {
         wrapper = mountSidebar();
 
         await wrapper.get('button[aria-label="Expand sidebar"]').trigger('click');
-        expect(wrapper.find('aside').classes()).toContain('lg:w-[19rem]');
+        expect(wrapper.find('aside').classes()).toContain('md:w-[19rem]');
         expect(wrapper.text()).toContain('Temp Members');
         expect(window.localStorage.getItem('spa:sidebar-collapsed')).toBe('0');
     });
@@ -74,7 +74,7 @@ describe('AppSidebar compact rail', () => {
     it('stays expanded on wide screens by default', () => {
         setViewport(false);
         wrapper = mountSidebar();
-        expect(wrapper.find('aside').classes()).toContain('lg:w-[19rem]');
+        expect(wrapper.find('aside').classes()).toContain('md:w-[19rem]');
         expect(wrapper.find('button[aria-label="Collapse sidebar"]').exists()).toBe(true);
     });
 });

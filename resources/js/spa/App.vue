@@ -10,6 +10,7 @@
     <AppMobileDrawer :open="mobileMenuOpen" @close="mobileMenuOpen = false" />
 
     <div class="app-shell-viewport relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      <AppMobileTopBar :menu-open="mobileMenuOpen" @open-menu="mobileMenuOpen = true" />
       <div v-if="routeLoader.loading" class="app-progress-bar shrink-0" />
 
       <main class="app-main">
@@ -17,12 +18,10 @@
           <RouterView />
         </div>
       </main>
-
-      <AppBottomNav @open-menu="mobileMenuOpen = true" />
     </div>
 
     <!-- AssistiveTouch -->
-    <AssistiveTouchButton v-show="!mobileMenuOpen" :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
+    <AssistiveTouchButton :hidden="mobileMenuOpen" :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
 
     <div
       v-if="assistiveFeedback.show"
@@ -65,6 +64,8 @@ import { useRouter } from 'vue-router';
 import {
   Calculator,
   LayoutDashboard,
+  Receipt,
+  Search,
   LoaderCircle,
   LockOpen,
   RotateCcw,
@@ -75,7 +76,7 @@ import {
 } from 'lucide-vue-next';
 import AppSidebar from './layout/AppSidebar.vue';
 import AppMobileDrawer from './layout/AppMobileDrawer.vue';
-import AppBottomNav from './layout/AppBottomNav.vue';
+import AppMobileTopBar from './layout/AppMobileTopBar.vue';
 import AssistiveTouchButton from './components/AssistiveTouchButton.vue';
 import CalculatorModal from './components/CalculatorModal.vue';
 import AppConfirmModal from './components/AppConfirmModal.vue';
@@ -195,35 +196,8 @@ async function handleAssistiveMenuOpen() {
  * Each entry: { id, label, icon (Lucide component), handler }
  */
 const assistiveActions = computed(() => {
-  const actions = [
-    {
-      id: 'calculator',
-      label: 'Calculator',
-      icon: Calculator,
-      color: 'orange',
-      handler: () => { calculatorOpen.value = true; },
-    },
-  ];
-
-  if (appContext.permissions?.dashboard) {
-    actions.push({
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      color: 'primary',
-      handler: () => router.push('/dashboard'),
-    });
-  }
-
-  if (appContext.permissions?.membersCreate) {
-    actions.push({
-      id: 'member-create',
-      label: 'Add Member',
-      icon: UserRoundPlus,
-      color: 'green',
-      handler: () => router.push('/members/new'),
-    });
-  }
+  // Ordered by how often the front desk uses them: payments and new members first.
+  const actions = [];
 
   if (appContext.permissions?.paymentsManage) {
     actions.push({
@@ -238,6 +212,16 @@ const assistiveActions = computed(() => {
     });
   }
 
+  if (appContext.permissions?.membersCreate) {
+    actions.push({
+      id: 'member-create',
+      label: 'Add Member',
+      icon: UserRoundPlus,
+      color: 'green',
+      handler: () => router.push('/members/new'),
+    });
+  }
+
   if (appContext.permissions?.salesCreate) {
     actions.push({
       id: 'sale-create',
@@ -245,6 +229,44 @@ const assistiveActions = computed(() => {
       icon: ShoppingBag,
       color: 'purple',
       handler: () => router.push('/sales/new'),
+    });
+  }
+
+  if (appContext.permissions?.membersList) {
+    actions.push({
+      id: 'member-find',
+      label: 'Find Member',
+      icon: Search,
+      color: 'indigo',
+      handler: () => router.push({ path: '/members', query: { focus: 'search', open: Date.now() } }),
+    });
+  }
+
+  if (appContext.permissions?.expenses) {
+    actions.push({
+      id: 'expense-create',
+      label: 'Add Expense',
+      icon: Receipt,
+      color: 'amber',
+      handler: () => router.push('/accounting/expenses/new'),
+    });
+  }
+
+  actions.push({
+    id: 'calculator',
+    label: 'Calculator',
+    icon: Calculator,
+    color: 'orange',
+    handler: () => { calculatorOpen.value = true; },
+  });
+
+  if (appContext.permissions?.dashboard) {
+    actions.push({
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: LayoutDashboard,
+      color: 'primary',
+      handler: () => router.push('/dashboard'),
     });
   }
 

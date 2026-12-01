@@ -44,19 +44,19 @@
     <div class="shrink-0 flex items-center justify-end gap-2 text-sm whitespace-nowrap max-w-full">
       <span class="text-secondary-500 dark:text-secondary-400 sm:hidden">Page {{ currentPage }} / {{ lastPage }}</span>
 
-      <label class="hidden text-secondary-500 dark:text-secondary-400 sm:inline">Go to</label>
+      <label class="hidden text-secondary-500 dark:text-secondary-400 lg:inline">Go to</label>
       <input
         v-model.number="goToPage"
         type="number"
         min="1"
         :max="lastPage"
-        class="hidden h-10 w-20 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 sm:block"
+        class="hidden h-10 w-20 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 lg:block"
         :disabled="disabled"
         @keyup.enter="submitGoto"
       />
       <button
         type="button"
-        class="hidden h-10 items-center px-3 rounded-lg border border-secondary-300 dark:border-secondary-700 sm:inline-flex"
+        class="hidden h-10 items-center px-3 rounded-lg border border-secondary-300 dark:border-secondary-700 lg:inline-flex"
         :disabled="disabled"
         @click="submitGoto"
       >

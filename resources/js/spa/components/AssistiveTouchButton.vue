@@ -1,6 +1,7 @@
 <template>
   <!-- AssistiveTouch floating button -->
   <div
+    v-show="!hidden"
     ref="touchRef"
     class="assistive-touch fixed z-[45] select-none"
     :style="floatStyle"
@@ -158,7 +159,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 // ─── Props ──────────────────────────────────────────────────────────────────
 
@@ -178,6 +180,11 @@ const props = defineProps({
   columns: {
     type: Number,
     default: null,
+  },
+  /** Hide the orb (e.g. while the nav drawer or a form drawer is open). */
+  hidden: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -210,6 +217,12 @@ const isIdle = ref(false);
 
 const EDGE_MARGIN = 8;
 const ORB_SIZE = 52; // matches h-[52px] w-[52px]
+const OBSTACLE_GAP = 8;
+const STORAGE_KEY = 'spa:assistive-touch-position';
+/** Sticky bars the orb must never cover (POS action bar, phone top bar, anything opting in). */
+const OBSTACLE_SELECTOR = '.pos-action-bar, [data-assistive-avoid]';
+
+const route = useRoute();
 
 const pos = ref({ x: 0, y: 0 });
 const dragStart = ref({ px: 0, py: 0, ox: 0, oy: 0 });
@@ -258,13 +271,67 @@ function resetIdle() {
 
 // ─── Position helpers ────────────────────────────────────────────────────────
 
+function readSavedPosition() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && (saved.side === 'left' || saved.side === 'right') && Number.isFinite(saved.yRatio)) return saved;
+  } catch {
+    // Storage can be unavailable (private mode); fall back to the default spot.
+  }
+  return null;
+}
+
+function savePosition() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const side = pos.value.x + ORB_SIZE / 2 < vw / 2 ? 'left' : 'right';
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ side, yRatio: pos.value.y / Math.max(1, vh) }));
+  } catch {
+    // Ignore storage failures; position just won't be remembered.
+  }
+}
+
 function initPosition() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  pos.value = {
-    x: vw - ORB_SIZE - EDGE_MARGIN,
-    y: Math.round(vh * 0.70) - ORB_SIZE / 2,
-  };
+  const saved = readSavedPosition();
+  const side = saved?.side ?? 'right';
+  const y = saved ? Math.round(saved.yRatio * vh) : Math.round(vh * 0.70) - ORB_SIZE / 2;
+  pos.value = clampToViewport(side === 'left' ? EDGE_MARGIN : vw - ORB_SIZE - EDGE_MARGIN, y);
+}
+
+/**
+ * Keep the orb off sticky bars (POS checkout bar, phone top bar). If it overlaps one,
+ * move it just above (or below, for bars near the top) along the same edge.
+ */
+function avoidObstacles() {
+  if (typeof document === 'undefined') return;
+  const vh = window.innerHeight;
+  const orb = { left: pos.value.x, right: pos.value.x + ORB_SIZE, top: pos.value.y, bottom: pos.value.y + ORB_SIZE };
+  let y = pos.value.y;
+
+  document.querySelectorAll(OBSTACLE_SELECTOR).forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const overlaps = orb.right > r.left && orb.left < r.right && orb.bottom > r.top && orb.top < r.bottom;
+    if (!overlaps) return;
+    y = (r.top + r.height / 2 > vh / 2)
+      ? r.top - ORB_SIZE - OBSTACLE_GAP
+      : r.bottom + OBSTACLE_GAP;
+    orb.top = y;
+    orb.bottom = y + ORB_SIZE;
+  });
+
+  if (y !== pos.value.y) pos.value = clampToViewport(pos.value.x, y);
+}
+
+function scheduleAvoid() {
+  nextTick(() => {
+    avoidObstacles();
+    // Pages render their sticky bars after data loads; check once more shortly after.
+    setTimeout(avoidObstacles, 400);
+  });
 }
 
 function clampToViewport(x, y) {
@@ -281,6 +348,8 @@ function snapToEdge() {
   const cx = pos.value.x + ORB_SIZE / 2;
   const targetX = cx < vw / 2 ? EDGE_MARGIN : vw - ORB_SIZE - EDGE_MARGIN;
   pos.value = clampToViewport(targetX, pos.value.y);
+  avoidObstacles();
+  savePosition();
 }
 
 // ─── Drag — mouse ────────────────────────────────────────────────────────────
@@ -398,13 +467,28 @@ function onKeyDown(e) {
 }
 
 function onResize() {
-  pos.value = clampToViewport(pos.value.x, pos.value.y);
+  // Keep the orb on its edge when the viewport changes (e.g. iPad rotation).
+  const vw = window.innerWidth;
+  const onLeft = pos.value.x + ORB_SIZE / 2 < vw / 2;
+  pos.value = clampToViewport(onLeft ? EDGE_MARGIN : vw - ORB_SIZE - EDGE_MARGIN, pos.value.y);
+  avoidObstacles();
 }
+
+watch(() => props.hidden, (isHidden) => {
+  if (isHidden) closeMenu();
+  else scheduleAvoid();
+});
+
+watch(() => route?.fullPath, () => {
+  closeMenu();
+  scheduleAvoid();
+});
 
 // ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 onMounted(() => {
   initPosition();
+  scheduleAvoid();
   resetIdle();
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('resize', onResize);
