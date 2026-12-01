@@ -324,3 +324,34 @@ describe('SalesFormPage POS categories', () => {
         expect(apiRequest).toHaveBeenCalledWith('/api/sales/8', expect.objectContaining({ data: expect.objectContaining({ items: [{ product_variation_id: 5, quantity: 2, unit_price: 25 }] }) }));
     });
 });
+describe('SalesFormPage mobile cart', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        delete params.id;
+        HTMLElement.prototype.scrollIntoView = vi.fn();
+    });
+
+    afterEach(() => {
+        wrapper?.unmount();
+        vi.restoreAllMocks();
+    });
+
+    it('shows in-cart counts on products and toggles the cart sheet from the checkout bar', async () => {
+        await mountPage();
+        await products()[0].trigger('click');
+        await products()[0].trigger('click');
+        await flushPromises();
+
+        expect(products()[0].find('[aria-label="2 in cart"]').exists()).toBe(true);
+        const toggle = wrapper.get('button[aria-label="View cart"]');
+        expect(toggle.text()).toContain('2');
+        expect(toggle.attributes('aria-expanded')).toBe('false');
+
+        await toggle.trigger('click');
+        expect(toggle.attributes('aria-expanded')).toBe('true');
+        expect(wrapper.find('[role="dialog"][aria-label="Cart"]').exists()).toBe(true);
+
+        await wrapper.get('button[aria-label="Close cart"]').trigger('click');
+        expect(toggle.attributes('aria-expanded')).toBe('false');
+    });
+});

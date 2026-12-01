@@ -12,6 +12,8 @@ import {
     Activity,
     BriefcaseBusiness,
     MessageSquareMore,
+    ShoppingCart,
+    WalletCards,
 } from 'lucide-vue-next';
 import { useAppContext } from './useAppContext';
 
@@ -176,7 +178,35 @@ export function useNavigation() {
         return items;
     });
 
-    const quickItems = computed(() => menuItems.value.slice(0, 4));
+    /**
+     * Bottom-bar shortcuts on phones and tablets. Ordered by how often
+     * front-desk staff need them (look up a member, ring up a sale, take a
+     * membership payment) rather than by sidebar order, so a beta feature
+     * such as the AI assistant never takes a thumb-reach slot. Anything not
+     * listed stays reachable from the "More" drawer.
+     */
+    const quickItems = computed(() => {
+        const p = context.permissions || {};
+        const candidates = [
+            p.dashboard && { label: 'Dashboard', shortLabel: 'Home', path: '/dashboard', icon: ICONS.dashboard },
+            p.members && p.membersList && { label: 'Members', shortLabel: 'Members', path: '/members', icon: ICONS.members },
+            p.salesCreate
+                ? { label: 'New Sale', shortLabel: 'POS', path: '/sales/new', icon: ShoppingCart, activePrefix: '/sales' }
+                : (p.sales && { label: 'Sales', shortLabel: 'Sales', path: '/sales', icon: ICONS.sales }),
+            p.paymentsManage && { label: 'Payments', shortLabel: 'Payments', path: '/accounting/payments', icon: WalletCards, activePrefix: '/accounting/payments' },
+        ].filter(Boolean);
+
+        // Fill any empty slots from the regular menu (e.g. roles without POS access).
+        for (const item of menuItems.value) {
+            if (candidates.length >= 4) break;
+            if (item.path === '/chatbot') continue;
+            if (!candidates.some((c) => c.path === item.path || (c.activePrefix && item.path.startsWith(c.activePrefix)))) {
+                candidates.push(item);
+            }
+        }
+
+        return candidates.slice(0, 4);
+    });
 
     return {
         context,

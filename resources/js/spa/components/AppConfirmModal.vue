@@ -1,15 +1,21 @@
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[90] flex items-center justify-center p-4">
+    <div class="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4">
       <div class="absolute inset-0 bg-black/50" @click="$emit('cancel')" />
-      <div class="relative z-10 w-full max-w-sm rounded-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 shadow-xl">
+      <div
+        class="app-sheet relative z-10 w-full max-w-sm rounded-t-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 shadow-xl sm:rounded-2xl"
+        role="alertdialog"
+        aria-modal="true"
+        :aria-label="title"
+      >
         <div class="flex items-center justify-between p-5 border-b border-secondary-200 dark:border-secondary-700">
           <h3 class="text-base font-semibold text-secondary-900 dark:text-white">
             {{ title }}
           </h3>
           <button
             type="button"
-            class="text-secondary-400 hover:text-secondary-600 dark:hover:text-secondary-200"
+            class="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-secondary-400 hover:bg-secondary-100 hover:text-secondary-600 dark:hover:bg-secondary-800 dark:hover:text-secondary-200"
+            aria-label="Close"
             :disabled="loading"
             @click="$emit('cancel')"
           >
@@ -25,10 +31,10 @@
           </slot>
         </div>
 
-        <div class="flex justify-end gap-3 px-5 pb-5">
+        <div class="grid grid-cols-2 gap-3 px-5 pb-5 sm:flex sm:justify-end">
           <button
             type="button"
-            class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm text-secondary-700 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-800 disabled:opacity-50"
+            class="h-12 px-4 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm text-secondary-700 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-800 disabled:opacity-50 sm:h-10"
             :disabled="loading"
             @click="$emit('cancel')"
           >
@@ -36,7 +42,7 @@
           </button>
           <button
             type="button"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-50"
+            class="h-12 px-4 rounded-lg text-sm font-medium text-white disabled:opacity-50 sm:h-10"
             :class="variantClass"
             :disabled="loading"
             @click="$emit('confirm')"

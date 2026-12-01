@@ -8,7 +8,7 @@
     @click="handleClick"
   >
     <component :is="icon" class="h-4 w-4 shrink-0" />
-    <span class="hidden sm:inline">{{ label }}</span>
+    <span :class="variant === 'secondary' ? 'hidden sm:inline' : 'whitespace-nowrap'">{{ label }}</span>
   </component>
 </template>
 
@@ -61,12 +61,17 @@ const componentAttrs = computed(() => {
 });
 
 const classes = computed(() => {
-    const base = 'inline-flex items-center justify-center gap-2 h-10 w-10 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5 rounded-full sm:rounded-xl text-sm font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed';
+    const shared = 'inline-flex items-center justify-center gap-2 text-sm font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed';
 
     if (props.variant === 'secondary') {
+        // Icon-only on phones (with aria-label/title), labelled from sm up.
+        const base = `${shared} h-11 w-11 rounded-full sm:h-auto sm:w-auto sm:px-4 sm:py-2.5 sm:rounded-xl`;
         return `${base} border border-secondary-300 dark:border-secondary-700 text-secondary-700 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-800`;
     }
 
+    // Primary actions keep their label on phones: an icon alone (receipt,
+    // person-plus) does not say "New Sale" / "Add Member" clearly enough.
+    const base = `${shared} h-11 px-4 rounded-xl sm:h-auto sm:py-2.5`;
     return `${base} bg-gradient-to-r from-primary-500 to-primary-700 text-white hover:brightness-110`;
 });
 

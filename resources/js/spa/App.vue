@@ -22,7 +22,7 @@
     </div>
 
     <!-- AssistiveTouch -->
-    <AssistiveTouchButton :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
+    <AssistiveTouchButton v-show="!mobileMenuOpen" :actions="assistiveActions" @menu-open="handleAssistiveMenuOpen" />
 
     <div
       v-if="assistiveFeedback.show"

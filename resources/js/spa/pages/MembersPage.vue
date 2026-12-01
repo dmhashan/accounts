@@ -2,7 +2,7 @@
   <section class="app-page-frame">
     <AppPageHeader>
       <template #cta-slot>
-        <div class="flex flex-row gap-2 w-full lg:w-auto">
+        <div class="flex flex-row gap-2">
           <AppHeaderAction
             v-if="activeTab === 'members'"
             :icon="Download"
@@ -261,7 +261,7 @@
               <article
                 v-for="member in members"
                 :key="member.id"
-                class="p-4 flex items-center gap-3 cursor-pointer transition-colors hover:bg-secondary-50 dark:hover:bg-secondary-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                class="px-4 py-3.5 flex items-center gap-3 cursor-pointer transition-colors active:bg-secondary-100 dark:active:bg-secondary-800/60 hover:bg-secondary-50 dark:hover:bg-secondary-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                 role="link"
                 tabindex="0"
                 @click="openMember(member.id)"
@@ -284,21 +284,18 @@
                     <AppBadge v-if="member.biometric_member_id" color="secondary">
                       #{{ member.biometric_member_id }}
                     </AppBadge>
-                    <AppBadge :color="member.gender === 'male' ? 'indigo' : member.gender === 'female' ? 'purple' : 'secondary'">
-                      {{ capitalize(member.gender) || 'N/A' }}
+                    <AppBadge v-if="!member.is_active" color="red">
+                      Inactive
                     </AppBadge>
-                    <AppBadge :color="member.is_active ? 'green' : 'red'">
-                      {{ member.is_active ? 'Active' : 'Inactive' }}
-                    </AppBadge>
-                    <AppBadge v-if="activeTab === 'members'" :color="member.is_verified ? 'blue' : 'amber'">
-                      {{ member.is_verified ? 'Verified' : 'Unverified' }}
+                    <AppBadge v-if="activeTab === 'members' && !member.is_verified" color="amber">
+                      Unverified
                     </AppBadge>
                     <AppBadge v-if="member.registration_source === 'campaign'" color="purple">
                       Campaign
                     </AppBadge>
                   </div>
                   <p class="mt-0.5 text-xs text-secondary-500 dark:text-secondary-400 truncate">
-                    {{ member.phone_number || member.email || 'No contact' }}
+                    <span v-if="member.member_id" class="font-medium">{{ member.member_id }} · </span>{{ member.phone_number || member.email || 'No contact' }}
                   </p>
                   <div v-if="hasMemberDetails(member)" class="mt-2 flex flex-wrap gap-1.5">
                     <AppBadge v-if="hasDetailValue(member.days_until_payment_expiry)" :color="expiryBadgeColor(member.days_until_payment_expiry)">
