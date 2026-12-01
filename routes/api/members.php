@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\BiometricApiController;
 use App\Http\Controllers\Api\MemberApiController;
 use App\Http\Controllers\Api\MemberBodyMeasurementApiController;
 use App\Http\Controllers\Api\MemberDocumentApiController;
+use App\Http\Controllers\Api\MemberOnboardingApiController;
 use App\Http\Controllers\Api\PaymentApiController;
 use App\Http\Controllers\Api\PaymentPlanApiController;
 use App\Http\Controllers\Api\SaleApiController;
@@ -26,6 +27,13 @@ Route::middleware(['auth', 'permission:members.view,members.temp.view,users.view
     Route::post('/members/{member}/avatar', [MemberApiController::class, 'uploadAvatar'])->middleware('permission:members.edit,users.edit');
     Route::put('/members/{member}/avatar', [MemberApiController::class, 'uploadAvatar'])->middleware('permission:members.edit,users.edit');
     Route::delete('/members/{member}/avatar', [MemberApiController::class, 'deleteAvatar'])->middleware('permission:members.edit,users.edit');
+
+    // Welcome step after adding a member (access checked in the controller)
+    Route::middleware('permission:members.create,users.create,members.edit,users.edit')->group(function () {
+        Route::get('/members/{member}/onboarding', [MemberOnboardingApiController::class, 'show']);
+        Route::post('/members/{member}/onboarding/measurement', [MemberOnboardingApiController::class, 'storeMeasurement']);
+        Route::post('/members/{member}/onboarding/forms/{template}/submit', [MemberOnboardingApiController::class, 'submitForm']);
+    });
 
     // Member body measurements — view requires users.view; changes require users.edit
     Route::get('/members/{member}/body-measurements', [MemberBodyMeasurementApiController::class, 'index']);

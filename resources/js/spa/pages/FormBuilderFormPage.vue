@@ -70,6 +70,33 @@
               />
               <label for="is_active" class="text-sm text-secondary-700 dark:text-secondary-300">Active (members can receive this form)</label>
             </div>
+            <div class="rounded-xl border p-3" :class="form.show_after_member_create ? 'border-primary-300 dark:border-primary-700 bg-primary-50/60 dark:bg-primary-900/10' : 'border-secondary-200 dark:border-secondary-700'">
+              <div class="flex items-start gap-2">
+                <input
+                  id="show_after_member_create"
+                  v-model="form.show_after_member_create"
+                  type="checkbox"
+                  class="mt-0.5 rounded border-secondary-300 dark:border-secondary-600 text-primary-600 focus:ring-primary-500"
+                />
+                <label for="show_after_member_create" class="text-sm text-secondary-700 dark:text-secondary-300">
+                  <span class="font-medium text-secondary-900 dark:text-white">Show after a member is added</span>
+                  <span class="block text-xs text-secondary-500 dark:text-secondary-400">Listed under "Forms to sign" on the welcome step, right after saving a new member.</span>
+                </label>
+              </div>
+              <div v-if="form.show_after_member_create" class="mt-3 flex items-center gap-2 pl-6">
+                <label for="onboarding_order" class="text-xs font-medium text-secondary-700 dark:text-secondary-300">Order in that list</label>
+                <input
+                  id="onboarding_order"
+                  v-model.number="form.onboarding_order"
+                  type="number"
+                  min="1"
+                  max="999"
+                  inputmode="numeric"
+                  placeholder="Last"
+                  class="w-20 rounded-lg border border-secondary-300 dark:border-secondary-600 bg-white dark:bg-secondary-800 px-3 py-1.5 text-base sm:text-sm text-secondary-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+              </div>
+            </div>
           </div>
         </article>
 
@@ -613,6 +640,8 @@ const form = ref({
     title: '',
     description: '',
     is_active: true,
+    show_after_member_create: false,
+    onboarding_order: '',
     fields: [],
     translations: {},
 });
@@ -730,6 +759,8 @@ async function load() {
             title: t.title,
             description: t.description ?? '',
             is_active: t.is_active,
+            show_after_member_create: Boolean(t.show_after_member_create),
+            onboarding_order: t.onboarding_order ?? '',
             fields: (t.fields ?? []).map(f => ({
                 id: f.id ?? crypto.randomUUID(),
                 type: f.type,
@@ -814,6 +845,8 @@ async function save() {
             title: form.value.title.trim(),
             description: form.value.description.trim() || null,
             is_active: form.value.is_active,
+            show_after_member_create: Boolean(form.value.show_after_member_create),
+            onboarding_order: form.value.show_after_member_create && form.value.onboarding_order !== '' ? Number(form.value.onboarding_order) : null,
             fields: normalizedFields,
             translations,
         };

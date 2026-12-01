@@ -15,12 +15,16 @@ class FormTemplate extends Model
         'fields',
         'translations',
         'is_active',
+        'show_after_member_create',
+        'onboarding_order',
     ];
 
     protected $casts = [
         'fields' => 'array',
         'translations' => 'array',
         'is_active' => 'boolean',
+        'show_after_member_create' => 'boolean',
+        'onboarding_order' => 'integer',
     ];
 
     public function tenant(): BelongsTo
