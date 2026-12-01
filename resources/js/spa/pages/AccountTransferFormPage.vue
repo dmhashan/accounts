@@ -83,9 +83,9 @@
         </div>
 
         <div class="mt-5 flex items-center justify-end gap-2">
-          <RouterLink to="/accounting/transfers" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm">
+          <button type="button" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm" @click="formDrawer.cancel('/accounting/transfers')">
             Cancel
-          </RouterLink>
+          </button>
           <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm" :disabled="submitting">
             {{ submitting ? 'Saving...' : (isEdit ? 'Update Transfer' : 'Create Transfer') }}
           </button>
@@ -96,8 +96,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { ArrowRightLeft } from 'lucide-vue-next';
 import AppHeaderAction from '../components/AppHeaderAction.vue';
 import { apiRequest } from '../composables/useApiClient';
@@ -109,7 +110,7 @@ import AppFormSelect from '../components/forms/AppFormSelect.vue';
 import AppFormTextarea from '../components/forms/AppFormTextarea.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const isEdit = computed(() => Boolean(route.params.id));
 const submitting = ref(false);
 const errorMessage = ref('');
@@ -195,7 +196,7 @@ async function submit() {
             });
         }
 
-        router.push('/accounting/transfers');
+        formDrawer.finish('/accounting/transfers');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save transfer.';
     } finally {

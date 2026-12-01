@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import '../../bootstrap';
 
 let refreshRequest = null;
@@ -56,9 +57,19 @@ async function logoutAndRedirectToLogin() {
     }
 }
 
+/**
+ * Bumped after every successful write (POST/PUT/PATCH/DELETE). The route drawer
+ * uses it to reload the page underneath only when a form actually saved something.
+ */
+export const apiMutationCount = ref(0);
+
 export async function apiRequest(url, options = {}) {
     try {
         const response = await window.axios(buildRequestConfig(url, options));
+        const method = String(options.method || 'get').toLowerCase();
+        if (method !== 'get' && method !== 'head' && !url.startsWith('/api/auth/')) {
+            apiMutationCount.value += 1;
+        }
         return response.data;
     } catch (error) {
         const status = error?.response?.status;

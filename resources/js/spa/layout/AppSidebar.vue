@@ -1,9 +1,9 @@
 <template>
   <aside
-    class="hidden lg:flex lg:flex-col lg:pl-4 lg:py-4 xl:pl-5 transition-[width] duration-200"
-    :class="collapsed ? 'lg:w-[6.25rem]' : 'lg:w-[19rem]'"
+    class="hidden md:flex md:shrink-0 md:flex-col md:pl-2 md:py-2 lg:pl-4 lg:py-4 xl:pl-5 transition-[width] duration-200"
+    :class="collapsed ? 'md:w-[5.5rem] lg:w-[6.25rem]' : 'md:w-[19rem]'"
   >
-    <div class="app-surface app-sidebar-panel flex h-[calc(100vh-2rem)] flex-col rounded-3xl overflow-hidden">
+    <div class="app-surface app-sidebar-panel flex h-[calc(100dvh-1rem)] lg:h-[calc(100dvh-2rem)] flex-col rounded-3xl overflow-hidden">
       <!-- Brand header -->
       <div
         class="border-b border-secondary-200/70 dark:border-secondary-700/70 shrink-0"

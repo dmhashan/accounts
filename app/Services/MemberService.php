@@ -186,8 +186,13 @@ class MemberService
             foreach (Member::query()->orderBy('created_at', 'desc')->cursor() as $member) {
                 $fileAs = trim((string) ($member->name ?? '')) ?: 'Member';
 
-                $genderLabel = $member->gender === 'female' ? 'Female' : 'Male';
-                $namePrefix = trim($tenantName . ' ' . $genderLabel . ' ' . (string) ($member->biometric_member_id ?? ''));
+                // Gender is optional; leave it out of the contact name when unknown.
+                $genderLabel = match ($member->gender) {
+                    'female' => 'Female',
+                    'male' => 'Male',
+                    default => '',
+                };
+                $namePrefix = trim(preg_replace('/\s+/', ' ', $tenantName . ' ' . $genderLabel . ' ' . (string) ($member->biometric_member_id ?? '')));
                 $contactName = trim($namePrefix . ' ' . $fileAs);
 
                 fputcsv($output, [

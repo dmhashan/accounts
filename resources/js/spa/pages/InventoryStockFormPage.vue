@@ -94,20 +94,22 @@
         <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm">
           {{ isEdit ? 'Update Stock Entry' : 'Create Stock Entry' }}
         </button>
-        <RouterLink
-          to="/inventory?tab=stock"
+        <button
+          type="button"
           class="inline-flex items-center justify-center px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm text-secondary-700 dark:text-secondary-200"
+          @click="formDrawer.cancel('/inventory?tab=stock')"
         >
           Cancel
-        </RouterLink>
+        </button>
       </div>
     </form>
   </section>
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import AppFormField from '../components/forms/AppFormField.vue';
@@ -116,7 +118,7 @@ import AppFormDateInput from '../components/forms/AppFormDateInput.vue';
 import AppFormSelect from '../components/forms/AppFormSelect.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 
 const isEdit = computed(() => Boolean(route.params.id));
 
@@ -223,7 +225,7 @@ async function save() {
             });
         }
 
-        router.push('/inventory?tab=stock');
+        formDrawer.finish('/inventory?tab=stock');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save stock entry.';
     }

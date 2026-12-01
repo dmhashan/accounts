@@ -4,7 +4,7 @@
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <!-- Back button -->
         <button
-          v-if="showBack"
+          v-if="showBack && !drawer.inDrawer"
           type="button"
           class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors"
           aria-label="Go back"
@@ -28,6 +28,17 @@
       <div v-if="$slots['cta-slot']" class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
         <slot name="cta-slot" />
       </div>
+
+      <!-- In a drawer, the back arrow becomes a close button on the right -->
+      <button
+        v-if="drawer.inDrawer"
+        type="button"
+        class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full text-secondary-500 transition-colors hover:bg-secondary-100 hover:text-secondary-800 dark:text-secondary-400 dark:hover:bg-secondary-800 dark:hover:text-secondary-100"
+        aria-label="Close"
+        @click="drawer.close()"
+      >
+        <X class="h-5 w-5" :stroke-width="2.25" />
+      </button>
     </div>
 
     <!-- Extra slot: search bar, tabs, etc. -->
@@ -40,7 +51,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeft } from 'lucide-vue-next';
+import { ArrowLeft, X } from 'lucide-vue-next';
+import { useFormDrawer } from '../composables/useFormDrawer';
 
 const props = defineProps({
     title: { type: String, default: null },
@@ -49,6 +61,7 @@ const props = defineProps({
 
 const route = useRoute();
 const router = useRouter();
+const drawer = useFormDrawer();
 
 const resolvedTitle = computed(() => {
     if (props.title) return props.title;

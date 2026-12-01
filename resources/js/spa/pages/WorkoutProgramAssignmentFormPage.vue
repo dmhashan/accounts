@@ -104,8 +104,8 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { MessageSquare } from 'lucide-vue-next';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { apiRequest } from '../composables/useApiClient';
@@ -115,7 +115,7 @@ import AppFormInput from '../components/forms/AppFormInput.vue';
 import AppFormDateInput from '../components/forms/AppFormDateInput.vue';
 import AppFormSelect from '../components/forms/AppFormSelect.vue';
 
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const context = useAppContext();
 const isWhatsAppEnabled = computed(() => Boolean(context.settings?.whatsappEnabled));
 
@@ -224,7 +224,7 @@ async function submit(andSendWhatsApp = false) {
                 send_whatsapp: andSendWhatsApp,
             },
         });
-        router.push('/workout?tab=assignments');
+        formDrawer.finish('/workout?tab=assignments');
     } catch (error) {
         formError.value = error?.response?.data?.message || 'Failed to create assignment.';
     } finally {

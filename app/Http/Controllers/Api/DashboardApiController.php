@@ -6,12 +6,31 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\DashboardOverviewService;
+use App\Services\MembershipTrendService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DashboardApiController extends Controller
 {
-    public function __construct(private readonly DashboardOverviewService $dashboardOverviewService) {}
+    public function __construct(
+        private readonly DashboardOverviewService $dashboardOverviewService,
+        private readonly MembershipTrendService $membershipTrendService,
+    ) {}
+
+    /**
+     * GET /api/dashboard/membership-trend?year=2026
+     * Monthly new joins and paid membership payments for the dashboard chart.
+     */
+    public function membershipTrend(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+        ]);
+
+        return response()->json(
+            $this->membershipTrendService->forYear((int) ($validated['year'] ?? now()->year)),
+        );
+    }
 
     public function overview(Request $request): JsonResponse
     {

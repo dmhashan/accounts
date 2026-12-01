@@ -159,9 +159,9 @@
           </div>
         </fieldset>
         <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
-          <RouterLink to="/inventory" class="rounded-lg border border-secondary-300 px-4 py-2 text-sm dark:border-secondary-700">
+          <button type="button" class="rounded-lg border border-secondary-300 px-4 py-2 text-sm dark:border-secondary-700" @click="formDrawer.cancel('/inventory')">
             Cancel
-          </RouterLink>
+          </button>
           <button
             v-if="reconcileRows && productId"
             type="button"
@@ -201,8 +201,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { onMounted, onBeforeUnmount, ref } from 'vue';
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRoute} from 'vue-router';
 import { ImageIcon } from 'lucide-vue-next';
 import { apiRequest } from '../composables/useApiClient';
 import AppPageHeader from '../components/AppPageHeader.vue';
@@ -212,7 +213,7 @@ import AvatarCropModal from '../components/AvatarCropModal.vue';
 import ProductCategoryManager from '../components/ProductCategoryManager.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const productId = ref(route.params.id || null);
 const submitting = ref(false);
 const loading = ref(Boolean(productId.value));
@@ -314,7 +315,7 @@ async function uploadImages() {
 }
 async function retryReconcile() {
     submitting.value = true; errorMessage.value = '';
-    try { await resolveSavedRows(); await uploadImages(); allowLeave = true; await router.push('/inventory'); }
+    try { await resolveSavedRows(); await uploadImages(); allowLeave = true; formDrawer.finish('/inventory'); }
     catch (error) { errorMessage.value = `Product may already be saved. ${error.message || 'Could not retrieve saved variations.'} Retry without creating it again.`; }
     finally { submitting.value = false; }
 }
@@ -335,7 +336,7 @@ async function submit() {
         if (!productId.value) { blocked.value = true; throw new Error('Product was saved but its ID was not returned. Check inventory before retrying to avoid duplicates.'); }
         if (rows.some((v) => v.id === null || v.id === undefined)) { reconcileRows.value = rows; await resolveSavedRows(response.data); }
         await uploadImages();
-        allowLeave = true; await router.push('/inventory');
+        allowLeave = true; formDrawer.finish('/inventory');
     } catch (error) {
         if (!saved && (!error?.response || error.response.status >= 500)) {
           blocked.value = true;

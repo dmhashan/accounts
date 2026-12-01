@@ -40,12 +40,12 @@
             {{ formatDate(member.date_of_birth) }}
           </dd>
         </div>
-        <div class="flex items-center justify-between px-5 py-3">
+        <div v-if="age !== null" class="flex items-center justify-between px-5 py-3">
           <dt class="text-xs text-secondary-500 dark:text-secondary-400 shrink-0 w-28">
             Age
           </dt>
           <dd class="text-sm font-medium text-secondary-900 dark:text-white text-right">
-            {{ displayValue(member.age) }}
+            {{ age }}
           </dd>
         </div>
       </dl>
@@ -187,12 +187,16 @@
 </template>
 
 <script setup>
+import { ageFromBirthday } from '../../utils/age';
 import { computed } from 'vue';
 import { useMemberFormatters } from '../../composables/useMemberFormatters';
 
 const props = defineProps({
     member: { type: Object, required: true },
 });
+
+/** Age comes from the birthday, and is hidden when the birthday is not known. */
+const age = computed(() => ageFromBirthday(props.member?.date_of_birth));
 
 const { capitalize, displayValue, formatDate, formatMoney } = useMemberFormatters();
 

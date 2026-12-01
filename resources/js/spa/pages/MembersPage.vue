@@ -31,6 +31,7 @@
         <div class="flex flex-col gap-3">
           <AppSearchField
             v-model="search"
+            data-member-search
             placeholder="Search members by id, name, email, or phone"
             :disabled="loading"
             @search="loadMembers(1)"
@@ -257,7 +258,7 @@
 
           <template v-else>
             <!-- Mobile cards -->
-            <div class="md:hidden divide-y divide-secondary-200 dark:divide-secondary-700">
+            <div class="lg:hidden divide-y divide-secondary-200 dark:divide-secondary-700">
               <article
                 v-for="member in members"
                 :key="member.id"
@@ -323,7 +324,7 @@
             </div>
 
             <!-- Desktop table -->
-            <div class="hidden md:block app-table-scroll">
+            <div class="hidden lg:block app-table-scroll">
               <table class="w-full">
                 <thead class="app-table-head-sticky bg-secondary-50 dark:bg-background-dark border-b border-secondary-200 dark:border-secondary-700">
                   <tr>
@@ -595,6 +596,22 @@ watch(planId, () => {
     loadMembers(1);
 });
 
+/** Assistive Touch "Find Member" lands here with ?focus=search. */
+function focusSearchIfRequested() {
+    if (route.query.focus !== 'search') return;
+    setTimeout(() => {
+        const input = document.querySelector('[data-member-search] input');
+        if (input && !input.disabled) {
+            input.focus();
+            input.select?.();
+        }
+    }, 0);
+}
+
+watch(() => route.query.open, () => {
+    if (!loading.value) focusSearchIfRequested();
+});
+
 function onTempMemberCreated(memberId) {
     tempModalOpen.value = false;
     if (memberId) {
@@ -847,6 +864,7 @@ onMounted(async () => {
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to load members.';
     }
+    focusSearchIfRequested();
 });
 
 onBeforeUnmount(() => {

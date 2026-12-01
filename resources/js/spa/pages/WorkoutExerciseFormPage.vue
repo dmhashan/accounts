@@ -107,9 +107,9 @@
         </div>
 
         <div class="flex justify-end gap-2 mt-2">
-          <RouterLink to="/workout?tab=exercises" class="px-4 py-2 text-sm rounded-lg border border-secondary-300 dark:border-secondary-600">
+          <button type="button" class="px-4 py-2 text-sm rounded-lg border border-secondary-300 dark:border-secondary-600" @click="formDrawer.cancel('/workout?tab=exercises')">
             Cancel
-          </RouterLink>
+          </button>
           <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 text-white disabled:opacity-50" :disabled="submitting">
             {{ submitting ? 'Saving...' : 'Save Exercise' }}
           </button>
@@ -120,8 +120,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import { apiRequest } from '../composables/useApiClient';
 import AppFormField from '../components/forms/AppFormField.vue';
@@ -129,7 +130,7 @@ import AppFormInput from '../components/forms/AppFormInput.vue';
 import AppSearchableDropdown from '../components/forms/AppSearchableDropdown.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const isEdit = computed(() => Boolean(route.params.id));
 
 const submitting = ref(false);
@@ -227,7 +228,7 @@ async function submit() {
             });
         }
 
-        router.push('/workout?tab=exercises');
+        formDrawer.finish('/workout?tab=exercises');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save exercise.';
     } finally {

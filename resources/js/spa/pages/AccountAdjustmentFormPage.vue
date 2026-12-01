@@ -83,9 +83,9 @@
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <RouterLink to="/accounting/adjustments" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm">
+            <button type="button" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm" @click="formDrawer.cancel('/accounting/adjustments')">
               Cancel
-            </RouterLink>
+            </button>
             <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm" :disabled="submitting || deleting">
               {{ submitting ? 'Saving...' : (isEdit ? 'Update Adjustment' : 'Create Adjustment') }}
             </button>
@@ -97,8 +97,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { ArrowRightLeft } from 'lucide-vue-next';
 import AppHeaderAction from '../components/AppHeaderAction.vue';
 import { apiRequest } from '../composables/useApiClient';
@@ -110,7 +111,7 @@ import AppFormSelect from '../components/forms/AppFormSelect.vue';
 import AppFormTextarea from '../components/forms/AppFormTextarea.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const isEdit = computed(() => Boolean(route.params.id));
 const submitting = ref(false);
 const deleting = ref(false);
@@ -182,7 +183,7 @@ async function submit() {
             });
         }
 
-        router.push('/accounting/adjustments');
+        formDrawer.finish('/accounting/adjustments');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save adjustment.';
     } finally {
@@ -202,7 +203,7 @@ async function destroy() {
         await apiRequest(`/api/accounts/adjustments/${route.params.id}`, {
             method: 'delete',
         });
-        router.push('/accounting/adjustments');
+        formDrawer.finish('/accounting/adjustments');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to delete adjustment.';
     } finally {

@@ -53,10 +53,12 @@ class AppContextService
                     'dashboard.widget.cash_flow',
                     'dashboard.widget.auth_details',
                     'dashboard.widget.stock_availability',
+                    'dashboard.widget.membership_trend',
                 ]),
                 'dashboardWidgetCashFlow' => $this->hasAnyPermission($user, ['dashboard.widget.cash_flow']),
                 'dashboardWidgetAuthDetails' => $this->hasAnyPermission($user, ['dashboard.widget.auth_details']),
                 'dashboardWidgetStockAvailability' => $this->hasAnyPermission($user, ['dashboard.widget.stock_availability']),
+                'dashboardWidgetMembershipTrend' => $this->hasAnyPermission($user, ['dashboard.widget.membership_trend']),
 
                 'members' => $this->hasAnyPermission($user, ['members.view', 'members.temp.view', 'users.view']),
                 'membersList' => $this->hasAnyPermission($user, ['members.view', 'users.view']),

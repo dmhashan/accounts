@@ -28,23 +28,42 @@
             @update:photo-url="member.profile_photo_url = $event"
           />
 
-          <!-- Tabs -->
-          <div class="border-b border-secondary-200 dark:border-secondary-700 mx-4 overflow-hidden">
-            <nav class="-mb-px flex gap-1 overflow-x-auto overscroll-x-contain pb-px" aria-label="Member tabs">
+          <!-- Front-desk actions -->
+          <div v-if="canTakePayment || canSell" class="member-quick-actions mx-4">
+            <RouterLink
+              v-if="canTakePayment"
+              :to="{ path: '/accounting/payments/membership', query: { member: member.id } }"
+              class="member-quick-action member-quick-action-primary"
+            >
+              <WalletCards class="h-5 w-5" />
+              Take payment
+            </RouterLink>
+            <RouterLink
+              v-if="canSell"
+              :to="{ path: '/sales/new', query: { member_id: member.id } }"
+              class="member-quick-action"
+            >
+              <ShoppingBag class="h-5 w-5" />
+              New sale
+            </RouterLink>
+          </div>
+
+          <!-- Tabs: labelled, sticky while scrolling, swipe for more -->
+          <div class="member-tabs">
+            <nav ref="tabsNavRef" class="member-tabs-scroll" aria-label="Member tabs">
               <button
                 v-for="tab in tabs"
                 :key="tab.id"
                 type="button"
-                class="inline-flex min-w-10 shrink-0 items-center justify-center gap-1.5 px-3 lg:mr-5 lg:px-0 pb-3 pt-1 text-sm font-medium border-b-2 transition-colors"
-                :class="activeTab === tab.id
-                  ? 'border-primary-600 text-primary-600 dark:text-primary-400 dark:border-primary-400'
-                  : 'border-transparent text-secondary-500 dark:text-secondary-400 hover:text-secondary-700 dark:hover:text-secondary-200'"
-                :title="tab.label"
+                class="member-tab"
+                :class="activeTab === tab.id ? 'member-tab-active' : ''"
+                :data-tab="tab.id"
                 :aria-current="activeTab === tab.id ? 'page' : undefined"
                 @click="switchTab(tab.id)"
               >
-                <component :is="tab.icon" class="w-4 h-4 shrink-0" />
-                <span class="hidden lg:inline whitespace-nowrap">{{ tab.label }}</span>
+                <component :is="tab.icon" class="hidden h-4 w-4 shrink-0 md:block" />
+                <span class="whitespace-nowrap">{{ tab.label }}</span>
+                <span v-if="tab.badge" class="member-tab-badge">{{ tab.badge }}</span>
               </button>
             </nav>
           </div>
@@ -134,11 +153,12 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AppConfirmModal from '../components/AppConfirmModal.vue';
-import { Banknote, CalendarDays, Cpu, Dumbbell, FileText, Ruler, ShoppingBag, UserRound, Wallet } from 'lucide-vue-next';
+import { Banknote, CalendarDays, Cpu, Dumbbell, FileText, Ruler, ShoppingBag, UserRound, Wallet, WalletCards } from 'lucide-vue-next';
 import { useRoute, useRouter } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
+import { useAppContext } from '../composables/useAppContext';
 import MemberHeroCard from '../components/member/MemberHeroCard.vue';
 import MemberOverviewTab from '../components/member/MemberOverviewTab.vue';
 import MemberWalletTab from '../components/member/MemberWalletTab.vue';
@@ -161,18 +181,43 @@ const member = ref(null);
 const permissions = ref({ edit: false, verify: false, delete: false });
 
 // ── Tabs ──
-const tabs = [
+const appContext = useAppContext();
+const canTakePayment = computed(() => Boolean(appContext.permissions?.paymentsManage));
+const canSell = computed(() => Boolean(appContext.permissions?.salesCreate));
+
+// Ordered by how often the front desk opens them.
+const TAB_DEFS = [
     { id: 'overview',     label: 'Overview',     icon: UserRound },
-    { id: 'measurements', label: 'Body Measurements', icon: Ruler },
-    { id: 'wallet',       label: 'Wallet',       icon: Wallet },
     { id: 'payments',     label: 'Payments',     icon: Banknote },
+    { id: 'calendar',     label: 'Attendance',   icon: CalendarDays },
+    { id: 'wallet',       label: 'Wallet',       icon: Wallet },
     { id: 'sales',        label: 'Sales',        icon: ShoppingBag },
     { id: 'workouts',     label: 'Workouts',     icon: Dumbbell },
+    { id: 'measurements', label: 'Measurements', icon: Ruler },
     { id: 'documents',    label: 'Documents',    icon: FileText },
-    { id: 'calendar',     label: 'Calendar',     icon: CalendarDays },
     { id: 'biometric',    label: 'Biometric',    icon: Cpu },
 ];
-const activeTab = ref('overview');
+const TAB_IDS = TAB_DEFS.map((tab) => tab.id);
+
+const tabs = computed(() => TAB_DEFS.map((tab) => {
+    if (tab.id === 'payments' && Number(member.value?.total_outstanding_amount) > 0) return { ...tab, badge: 'Due' };
+    return tab;
+}));
+
+// The open tab lives in the URL (?tab=payments) so Back and refresh keep it.
+function tabFromQuery() {
+    const id = String(route.query.tab || '');
+    if (id === 'attendance') return 'calendar';
+    return TAB_IDS.includes(id) ? id : 'overview';
+}
+
+const activeTab = ref(tabFromQuery());
+const tabsNavRef = ref(null);
+
+function scrollActiveTabIntoView() {
+    const el = tabsNavRef.value?.querySelector(`[data-tab="${activeTab.value}"]`);
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
 
 // Tab component refs for lazy load triggering
 const walletTabRef = ref(null);
@@ -185,7 +230,12 @@ const attendanceTabRef = ref(null);
 
 async function switchTab(id) {
     activeTab.value = id;
+    const queryTab = id === 'overview' ? undefined : (id === 'calendar' ? 'attendance' : id);
+    if (route.query.tab !== queryTab) {
+        router.replace({ query: { ...route.query, tab: queryTab } }).catch(() => {});
+    }
     await nextTick(); // wait for v-if to mount the component before calling exposed methods
+    scrollActiveTabIntoView();
     if (!member.value) return;
     if (id === 'measurements') measurementsTabRef.value?.loadMeasurements(1);
     if (id === 'wallet') walletTabRef.value?.loadWalletData();
@@ -277,5 +327,15 @@ async function confirmRemoveMember() {
     }
 }
 
-onMounted(() => loadMember());
+onMounted(async () => {
+    await loadMember();
+    // Opened on a specific tab (?tab=...): load that tab's data.
+    if (activeTab.value !== 'overview') switchTab(activeTab.value);
+});
+
+// Browser Back/Forward between tabs.
+watch(() => route.query.tab, () => {
+    const id = tabFromQuery();
+    if (id !== activeTab.value && member.value) switchTab(id);
+});
 </script>

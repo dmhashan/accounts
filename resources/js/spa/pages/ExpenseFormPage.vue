@@ -133,9 +133,9 @@
         </div>
 
         <div class="mt-5 flex items-center justify-end gap-2">
-          <RouterLink to="/accounting/expenses" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm text-secondary-700 dark:text-secondary-300">
+          <button type="button" class="px-4 py-2 border border-secondary-300 dark:border-secondary-700 rounded-lg text-sm text-secondary-700 dark:text-secondary-300" @click="formDrawer.cancel('/accounting/expenses')">
             Cancel
-          </RouterLink>
+          </button>
           <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm" :disabled="submitting">
             {{ submitting ? 'Saving...' : (isEdit ? 'Update Expense' : 'Record Expense') }}
           </button>
@@ -146,8 +146,9 @@
 </template>
 
 <script setup>
+import { useFormDrawer } from '../composables/useFormDrawer';
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { apiRequest } from '../composables/useApiClient';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import AppSearchableDropdown from '../components/forms/AppSearchableDropdown.vue';
@@ -158,7 +159,7 @@ import AppFormSelect from '../components/forms/AppFormSelect.vue';
 import AppFormTextarea from '../components/forms/AppFormTextarea.vue';
 
 const route = useRoute();
-const router = useRouter();
+const formDrawer = useFormDrawer();
 const isEdit = computed(() => Boolean(route.params.id));
 const submitting = ref(false);
 const errorMessage = ref('');
@@ -295,7 +296,7 @@ async function submit() {
             });
         }
 
-        router.push('/accounting/expenses');
+        formDrawer.finish('/accounting/expenses');
     } catch (error) {
         errorMessage.value = error?.response?.data?.message || 'Failed to save expense.';
     } finally {
