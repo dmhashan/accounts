@@ -74,6 +74,10 @@
               />
             </div>
 
+            <div v-if="canViewMembershipTrend" class="min-h-0 md:col-span-12">
+              <DashboardMembershipTrendCard />
+            </div>
+
             <div class="min-h-0 md:col-span-12">
               <DashboardStockSummaryCard
                 :loading="loading"
@@ -92,9 +96,14 @@ import { RefreshCw } from 'lucide-vue-next';
 import AppPageHeader from '../components/AppPageHeader.vue';
 import DashboardDateRangeSelector from '../components/dashboard/DashboardDateRangeSelector.vue';
 import DashboardIncomeExpenseCard from '../components/dashboard/DashboardIncomeExpenseCard.vue';
+import DashboardMembershipTrendCard from '../components/dashboard/DashboardMembershipTrendCard.vue';
 import DashboardStockSummaryCard from '../components/dashboard/DashboardStockSummaryCard.vue';
 import DashboardTodayAuthCard from '../components/dashboard/DashboardTodayAuthCard.vue';
 import { useDashboardOverview } from '../composables/useDashboardOverview';
+import { useAppContext } from '../composables/useAppContext';
+
+const appContext = useAppContext();
+const canViewMembershipTrend = Boolean(appContext.permissions?.dashboardWidgetMembershipTrend);
 
 const {
   loading,

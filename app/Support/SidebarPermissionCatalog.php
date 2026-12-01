@@ -19,6 +19,7 @@ class SidebarPermissionCatalog
                     ['name' => 'Cash Flow Widget', 'slug' => 'dashboard.widget.cash_flow', 'description' => 'View the dashboard cash flow widget with totals and transaction details.'],
                     ['name' => 'Auth Details Widget', 'slug' => 'dashboard.widget.auth_details', 'description' => 'View the dashboard biometric authentication details widget.'],
                     ['name' => 'Stock Availability Widget', 'slug' => 'dashboard.widget.stock_availability', 'description' => 'View the dashboard stock availability widget with product variation details.'],
+                    ['name' => 'Membership Trend Widget', 'slug' => 'dashboard.widget.membership_trend', 'description' => 'View the dashboard chart of monthly new joins and membership payments.'],
                 ],
             ],
             [
