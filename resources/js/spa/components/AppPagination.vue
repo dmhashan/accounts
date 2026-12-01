@@ -6,7 +6,7 @@
     <div class="shrink-0 flex items-center justify-end gap-2 flex-nowrap max-w-full">
       <button
         type="button"
-        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40 sm:h-auto sm:min-w-0 sm:py-2"
+        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40"
         aria-label="Previous page"
         :disabled="disabled || currentPage <= 1"
         @click="$emit('page-change', currentPage - 1)"
@@ -19,7 +19,7 @@
           v-for="page in availablePages"
           :key="page"
           type="button"
-          class="min-w-9 px-3 py-2 text-sm rounded-lg border"
+          class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border"
           :class="page === currentPage
             ? 'bg-primary-600 border-primary-600 text-white'
             : 'border-secondary-300 dark:border-secondary-700 text-secondary-700 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-800'"
@@ -32,7 +32,7 @@
 
       <button
         type="button"
-        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40 sm:h-auto sm:min-w-0 sm:py-2"
+        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40"
         aria-label="Next page"
         :disabled="disabled || currentPage >= lastPage"
         @click="$emit('page-change', currentPage + 1)"
@@ -50,13 +50,13 @@
         type="number"
         min="1"
         :max="lastPage"
-        class="hidden w-20 px-2 py-1.5 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 sm:block"
+        class="hidden h-10 w-20 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 sm:block"
         :disabled="disabled"
         @keyup.enter="submitGoto"
       />
       <button
         type="button"
-        class="hidden px-3 py-1.5 rounded-lg border border-secondary-300 dark:border-secondary-700 sm:inline-flex"
+        class="hidden h-10 items-center px-3 rounded-lg border border-secondary-300 dark:border-secondary-700 sm:inline-flex"
         :disabled="disabled"
         @click="submitGoto"
       >
@@ -66,7 +66,7 @@
       <label class="text-secondary-500 dark:text-secondary-400 sm:ml-2">Limit</label>
       <select
         v-model.number="selectedLimit"
-        class="h-10 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 sm:h-auto sm:py-1.5"
+        class="h-10 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900"
         aria-label="Rows per page"
         :disabled="disabled"
         @change="emitLimit"

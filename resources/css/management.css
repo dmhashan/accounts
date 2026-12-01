@@ -876,13 +876,35 @@
 
 /* iOS Safari zooms the page when a focused field is under 16px.
    Front-desk staff tap search/amount fields constantly, so keep
-   every text control at 16px on touch-sized screens. */
-@media (max-width: 1023px) and (pointer: coarse) {
+   every text control at 16px on any touch screen (phones and
+   iPads in both orientations; iPad landscape is ≥1024px). */
+@media (pointer: coarse) {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
     select,
     textarea {
         font-size: 16px !important;
     }
+}
+
+/* Sidebar icon rail (1024–1279px, e.g. iPad landscape). */
+.app-nav-link.app-nav-link-rail {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+}
+
+.app-nav-rail-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
 }
 
 /* Bottom sheets: respect the home indicator on notched phones. */
@@ -906,6 +928,17 @@
         border-radius: 1.25rem;
         box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.45);
         animation: app-sheet-in 180ms ease-out;
+    }
+}
+
+/* Portrait tablets: a right-anchored cart panel rather than a full-width sheet,
+   so the product grid stays visible while adjusting quantities. */
+@media (min-width: 640px) and (max-width: 1023px) {
+    .pos-cart-sheet {
+        left: auto;
+        right: 1rem;
+        width: min(26rem, calc(100vw - 2rem));
+        max-height: min(70dvh, 40rem);
     }
 }
 
