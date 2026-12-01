@@ -1,12 +1,13 @@
 <template>
   <div class="app-page-header-compact">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex min-w-0 items-center gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div class="flex min-w-0 flex-1 items-center gap-3">
         <!-- Back button -->
         <button
           v-if="showBack"
           type="button"
-          class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors"
+          class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors"
+          aria-label="Go back"
           style="border-color: var(--surface-border); color: var(--text-muted);"
           onmouseover="this.style.background='var(--surface-muted)'"
           onmouseout="this.style.background=''"
@@ -24,7 +25,7 @@
       </div>
 
       <!-- CTAs slot -->
-      <div v-if="$slots['cta-slot']" class="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+      <div v-if="$slots['cta-slot']" class="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0">
         <slot name="cta-slot" />
       </div>
     </div>

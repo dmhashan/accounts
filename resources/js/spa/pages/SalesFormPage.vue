@@ -6,7 +6,7 @@
           <div class="inline-flex shrink-0 rounded-lg border border-secondary-200 dark:border-secondary-700 overflow-hidden">
             <button
               type="button"
-              class="px-3 py-2"
+              class="inline-flex h-11 w-11 items-center justify-center"
               :class="form.customer_type === 'local' ? 'bg-primary-600 text-white' : 'text-secondary-700 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700'"
               title="Local"
               aria-label="Local"
@@ -17,7 +17,7 @@
             </button>
             <button
               type="button"
-              class="px-3 py-2"
+              class="inline-flex h-11 w-11 items-center justify-center"
               :class="form.customer_type === 'foreign' ? 'bg-primary-600 text-white' : 'text-secondary-700 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700'"
               title="Foreign"
               aria-label="Foreign"
@@ -53,7 +53,7 @@
 
     <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="handleFormSubmit">
       <div class="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:min-h-[calc(100vh-280px)] lg:grid-cols-12 lg:gap-4">
-        <div class="flex h-[42dvh] min-h-[19rem] flex-col rounded-xl border border-secondary-200 bg-white p-3 dark:border-secondary-700 dark:bg-secondary-900 md:h-[42dvh] md:min-h-[20rem] md:p-4 lg:col-span-6 lg:h-auto lg:min-h-[20rem]">
+        <div class="flex min-h-[22rem] flex-col rounded-xl border border-secondary-200 bg-white p-3 dark:border-secondary-700 dark:bg-secondary-900 md:p-4 lg:col-span-6 lg:h-auto lg:min-h-[20rem]">
           <div class="mb-3 flex items-center justify-between gap-3">
             <h3 class="text-base font-semibold text-secondary-900 dark:text-white">
               Products
@@ -91,7 +91,7 @@
             </button>
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto pr-1">
-            <div class="space-y-2">
+            <div class="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
               <article
                 v-for="variation in filteredVariationOptions"
                 :key="variation.id"
@@ -106,7 +106,7 @@
                 @keydown.enter.prevent="handleProductActivate(variation)"
                 @keydown.space.prevent="handleProductActivate(variation)"
               >
-                <div class="flex min-w-0 items-center gap-3">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
                   <img
                     v-if="variation.image_url && !failedImages.has(variation.image_url)"
                     :src="variation.image_url"
@@ -118,26 +118,57 @@
                     <Package class="h-5 w-5" />
                   </span>
                   <div class="min-w-0">
-                    <p class="text-xs md:text-sm font-semibold text-secondary-900 dark:text-white truncate">
+                    <p class="text-sm font-semibold text-secondary-900 dark:text-white truncate">
                       {{ variation.label }}
                     </p>
-                    <p class="text-[11px] md:text-xs text-secondary-500 dark:text-secondary-400">
+                    <p class="text-xs text-secondary-500 dark:text-secondary-400">
                       {{ availabilityLabel(variation) }} • {{ variationPrice(variation) === null ? 'Price not set' : money(variationPrice(variation)) }}
                     </p>
                   </div>
                 </div>
+                <span
+                  v-if="cartQuantityFor(variation.id) > 0"
+                  class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-primary-600 px-2 text-xs font-bold text-white"
+                  :aria-label="`${cartQuantityFor(variation.id)} in cart`"
+                >
+                  {{ cartQuantityFor(variation.id) }}
+                </span>
+                <Plus v-else class="h-5 w-5 shrink-0 text-secondary-400" aria-hidden="true" />
               </article>
-              <p v-if="filteredVariationOptions.length === 0" class="text-sm text-secondary-500 dark:text-secondary-400">
+              <p v-if="filteredVariationOptions.length === 0" class="col-span-full text-sm text-secondary-500 dark:text-secondary-400">
                 No products found.
               </p>
             </div>
           </div>
         </div>
 
-        <div class="flex max-h-[34dvh] min-h-[9rem] flex-col rounded-t-xl border border-secondary-200 bg-white p-3 dark:border-secondary-700 dark:bg-secondary-900 md:min-h-[12rem] md:p-4 lg:col-span-6 lg:max-h-none lg:min-h-[14rem] lg:rounded-xl">
-          <h3 class="text-base font-semibold text-secondary-900 dark:text-white mb-3">
-            Cart
-          </h3>
+        <div
+          v-if="cartSheetOpen"
+          class="fixed inset-0 z-[55] bg-black/45 lg:hidden"
+          aria-hidden="true"
+          @click="cartSheetOpen = false"
+        />
+        <div
+          class="pos-cart-panel flex-col border border-secondary-200 bg-white p-3 dark:border-secondary-700 dark:bg-secondary-900 md:p-4 lg:col-span-6 lg:flex lg:max-h-none lg:min-h-[14rem] lg:rounded-xl"
+          :class="cartSheetOpen ? 'pos-cart-sheet flex' : 'hidden'"
+          :role="cartSheetOpen ? 'dialog' : undefined"
+          :aria-modal="cartSheetOpen ? 'true' : undefined"
+          aria-label="Cart"
+        >
+          <div class="mx-auto mb-2 h-1.5 w-10 shrink-0 rounded-full bg-secondary-300 dark:bg-secondary-600 lg:hidden" aria-hidden="true" />
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h3 class="text-base font-semibold text-secondary-900 dark:text-white">
+              Cart <span v-if="cartItemCount > 0" class="text-sm font-medium text-secondary-500 dark:text-secondary-400">({{ cartItemCount }})</span>
+            </h3>
+            <button
+              type="button"
+              class="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-secondary-600 hover:bg-secondary-100 dark:text-secondary-300 dark:hover:bg-secondary-800 lg:hidden"
+              aria-label="Close cart"
+              @click="cartSheetOpen = false"
+            >
+              <ChevronDown class="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
           <div ref="cartListRef" class="min-h-0 flex-1 overflow-y-auto space-y-2 pr-1">
             <article
@@ -172,7 +203,7 @@
                     />
                   </label>
                 </div>
-                <button type="button" class="text-xs text-red-600 dark:text-red-400" @click="removeByKey(item.key)">
+                <button type="button" class="-mr-1 -mt-1 inline-flex h-9 shrink-0 items-center rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20" @click="removeByKey(item.key)">
                   Remove
                 </button>
               </div>
@@ -181,19 +212,21 @@
                 <div class="inline-flex rounded-lg border border-secondary-200 dark:border-secondary-700 overflow-hidden">
                   <button
                     type="button"
-                    class="px-3 py-1.5 text-sm disabled:opacity-40"
+                    class="inline-flex h-10 w-11 items-center justify-center text-lg font-semibold disabled:opacity-40"
                     :disabled="isUnavailableHistorical(item)"
+                    aria-label="Decrease quantity"
                     @click="decrementQty(item)"
                   >
                     -
                   </button>
-                  <div class="px-3 py-1.5 text-sm min-w-10 text-center">
+                  <div class="flex h-10 min-w-10 items-center justify-center px-2 text-base font-semibold tabular-nums" aria-live="polite">
                     {{ item.quantity }}
                   </div>
                   <button
                     type="button"
-                    class="px-3 py-1.5 text-sm disabled:opacity-40"
+                    class="inline-flex h-10 w-11 items-center justify-center text-lg font-semibold disabled:opacity-40"
                     :disabled="isUnavailableHistorical(item)"
+                    aria-label="Increase quantity"
                     @click="incrementQty(item)"
                   >
                     +
@@ -212,8 +245,29 @@
         </div>
       </div>
 
-      <div class="z-10 mt-0 flex flex-col gap-3 rounded-b-xl border border-t-0 border-secondary-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-secondary-700 dark:bg-secondary-900/95 sm:flex-row sm:items-center sm:justify-between lg:sticky lg:bottom-0 lg:mt-8 lg:rounded-xl lg:border-t">
-        <div>
+      <div
+        class="pos-action-bar sticky bottom-0 mt-3 flex items-center justify-between gap-2 rounded-xl border border-secondary-200 bg-white/95 px-3 py-3 shadow-lg backdrop-blur dark:border-secondary-700 dark:bg-secondary-900/95 sm:px-4 lg:mt-8"
+        :class="cartSheetOpen ? 'z-[60]' : 'z-10'"
+      >
+        <button
+          type="button"
+          class="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left lg:hidden"
+          :aria-expanded="cartSheetOpen"
+          aria-label="View cart"
+          @click="cartSheetOpen = !cartSheetOpen"
+        >
+          <span class="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary-100 text-secondary-700 dark:bg-secondary-800 dark:text-secondary-200">
+            <ShoppingCart class="h-5 w-5" aria-hidden="true" />
+            <span v-if="cartItemCount > 0" class="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-[11px] font-bold text-white">
+              {{ cartItemCount }}
+            </span>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[11px] text-secondary-500 dark:text-secondary-400">Total</span>
+            <span class="block truncate text-lg font-bold leading-tight text-secondary-900 dark:text-white tabular-nums">{{ money(totalAmount) }}</span>
+          </span>
+        </button>
+        <div class="hidden lg:block">
           <p class="text-xs text-secondary-500 dark:text-secondary-400">
             Grand Total
           </p>
@@ -224,15 +278,15 @@
         <button
           v-if="isEdit && canEditSale"
           type="submit"
-          class="px-6 py-3 text-base font-semibold bg-primary-600 hover:bg-primary-700 text-white rounded-lg disabled:opacity-50"
+          class="h-12 shrink-0 px-5 text-base font-semibold bg-primary-600 hover:bg-primary-700 text-white rounded-lg disabled:opacity-50 sm:px-6"
           :disabled="submitDisabled"
         >
           {{ submitting ? 'Updating...' : 'Update Sale' }}
         </button>
-        <div v-else-if="canCreateSale" class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+        <div v-else-if="canCreateSale" class="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            class="px-5 py-3 text-base font-semibold border border-secondary-300 dark:border-secondary-600 text-secondary-800 dark:text-secondary-100 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-800 disabled:opacity-50"
+            class="h-12 px-3 text-base font-semibold border border-secondary-300 dark:border-secondary-600 text-secondary-800 dark:text-secondary-100 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-800 disabled:opacity-50"
             :disabled="saveDisabled"
             @click="submitSale('save')"
           >
@@ -240,7 +294,7 @@
           </button>
           <button
             type="button"
-            class="px-6 py-3 text-base font-semibold bg-primary-600 hover:bg-primary-700 text-white rounded-lg disabled:opacity-50"
+            class="h-12 px-4 text-base font-semibold bg-primary-600 hover:bg-primary-700 text-white rounded-lg disabled:opacity-50 sm:px-6"
             :disabled="submitDisabled"
             @click="openPayNowModal"
           >
@@ -250,9 +304,14 @@
       </div>
     </form>
 
-    <div v-if="payNowModalOpen" class="fixed inset-0 z-40 flex items-center justify-center p-4">
+    <div v-if="payNowModalOpen" class="fixed inset-0 z-[65] flex items-end justify-center sm:items-center sm:p-4">
       <div class="absolute inset-0 bg-black/45" @click="closePayNowModal" />
-      <div class="relative z-10 w-full max-w-md rounded-xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 p-4 md:p-5 shadow-xl">
+      <div
+        class="app-sheet relative z-10 w-full max-w-md rounded-t-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 p-4 md:p-5 shadow-xl sm:rounded-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Select company account"
+      >
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 class="text-lg font-semibold text-secondary-900 dark:text-white">
@@ -262,8 +321,13 @@
               Choose where this sale payment should be recorded.
             </p>
           </div>
-          <button type="button" class="text-secondary-500 hover:text-secondary-700 dark:hover:text-secondary-200" @click="closePayNowModal">
-            ✕
+          <button
+            type="button"
+            class="-mr-2 -mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-secondary-500 hover:bg-secondary-100 hover:text-secondary-700 dark:hover:bg-secondary-800 dark:hover:text-secondary-200"
+            aria-label="Close"
+            @click="closePayNowModal"
+          >
+            <X class="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -281,13 +345,13 @@
           </p>
         </div>
 
-        <div class="mt-5 flex items-center justify-end gap-2">
-          <button type="button" class="px-4 py-2 text-sm rounded-lg border border-secondary-300 dark:border-secondary-600 text-secondary-700 dark:text-secondary-100 hover:bg-secondary-100 dark:hover:bg-secondary-800" @click="closePayNowModal">
+        <div class="mt-5 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+          <button type="button" class="h-12 px-4 text-sm font-semibold rounded-lg border sm:h-10 border-secondary-300 dark:border-secondary-600 text-secondary-700 dark:text-secondary-100 hover:bg-secondary-100 dark:hover:bg-secondary-800" @click="closePayNowModal">
             Cancel
           </button>
           <button
             type="button"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 text-white disabled:opacity-50"
+            class="h-12 px-4 text-sm font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 text-white disabled:opacity-50 sm:h-10"
             :disabled="submitting || !selectedPayNowAccountId"
             @click="submitSale('pay_now')"
           >
@@ -298,9 +362,9 @@
     </div>
 
     <!-- Post-sale success modal -->
-    <div v-if="successModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div v-if="successModalOpen" class="fixed inset-0 z-[65] flex items-end justify-center sm:items-center sm:p-4">
       <div class="absolute inset-0 bg-black/50" />
-      <div class="relative z-10 w-full max-w-lg rounded-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="app-sheet relative z-10 w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-900 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         <!-- Header -->
         <div class="px-5 py-4 border-b border-secondary-200 dark:border-secondary-700 flex items-center gap-3 shrink-0">
           <div class="h-9 w-9 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center shrink-0">
@@ -348,14 +412,14 @@
         <div class="px-5 py-4 border-t border-secondary-200 dark:border-secondary-700 flex items-center gap-2 shrink-0">
           <button
             type="button"
-            class="flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg border border-secondary-300 dark:border-secondary-600 text-secondary-700 dark:text-secondary-100 hover:bg-secondary-100 dark:hover:bg-secondary-800"
+            class="h-12 flex-1 px-4 text-sm font-semibold rounded-lg border border-secondary-300 dark:border-secondary-600 text-secondary-700 dark:text-secondary-100 hover:bg-secondary-100 dark:hover:bg-secondary-800"
             @click="resetForNewSale"
           >
             New Sale
           </button>
           <button
             type="button"
-            class="flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 text-white"
+            class="h-12 flex-1 px-4 text-sm font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 text-white"
             @click="goToSales"
           >
             View Sales
@@ -369,7 +433,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { Apple, Beef, Boxes, CheckCircle, Coffee, CupSoda, Droplets, Dumbbell, Gift, Globe, Heart, House, LayoutGrid, Package, Pill, Shirt, ShoppingBag, Sparkles, Tag, Utensils, Wine } from 'lucide-vue-next';
+import { Apple, Beef, Boxes, CheckCircle, ChevronDown, Coffee, CupSoda, Droplets, Dumbbell, Gift, Globe, Heart, House, LayoutGrid, Package, Pill, Plus, Shirt, ShoppingBag, ShoppingCart, Sparkles, Tag, Utensils, Wine, X } from 'lucide-vue-next';
 import { useAppContext } from '../composables/useAppContext';
 import { apiRequest } from '../composables/useApiClient';
 import { getColorClasses } from '../utils/paymentMethodHelper';
@@ -408,6 +472,7 @@ const soldVariationIds = ref([]);
 const originalQuantities = ref({});
 const originalCustomerType = ref(null);
 const saleLoadFailed = ref(false);
+const cartSheetOpen = ref(false);
 
 let rowKey = 0;
 let productUiTimer = null;
@@ -466,6 +531,18 @@ const filteredVariationOptions = computed(() => {
 
 const showReferenceField = computed(() => {
     return form.value.payment_method === 'bank' || form.value.payment_method === 'card';
+});
+
+const cartItemCount = computed(() => form.value.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0));
+
+function cartQuantityFor(variationId) {
+  return form.value.items
+    .filter((item) => item.product_variation_id === variationId)
+    .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+}
+
+watch(cartItemCount, (count) => {
+  if (count === 0) cartSheetOpen.value = false;
 });
 
 const totalAmount = computed(() => {
@@ -867,6 +944,7 @@ function openPayNowModal() {
     if (submitDisabled.value) return;
   if (!validateUntrackedPrices()) return;
   errorMessage.value = '';
+  cartSheetOpen.value = false;
     if (!selectedPayNowAccountId.value && paymentMethods.value.length > 0) {
         selectedPayNowAccountId.value = paymentMethods.value[0].id;
     }

@@ -2,7 +2,7 @@
   <!-- AssistiveTouch floating button -->
   <div
     ref="touchRef"
-    class="assistive-touch fixed z-50 select-none"
+    class="assistive-touch fixed z-[45] select-none"
     :style="floatStyle"
     :class="{ 'is-dragging': isDragging }"
   >

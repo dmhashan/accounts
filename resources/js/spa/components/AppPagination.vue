@@ -6,7 +6,8 @@
     <div class="shrink-0 flex items-center justify-end gap-2 flex-nowrap max-w-full">
       <button
         type="button"
-        class="px-3 py-2 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40"
+        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40 sm:h-auto sm:min-w-0 sm:py-2"
+        aria-label="Previous page"
         :disabled="disabled || currentPage <= 1"
         @click="$emit('page-change', currentPage - 1)"
       >
@@ -31,7 +32,8 @@
 
       <button
         type="button"
-        class="px-3 py-2 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40"
+        class="inline-flex h-10 min-w-10 items-center justify-center px-3 text-sm rounded-lg border border-secondary-300 dark:border-secondary-700 disabled:opacity-40 sm:h-auto sm:min-w-0 sm:py-2"
+        aria-label="Next page"
         :disabled="disabled || currentPage >= lastPage"
         @click="$emit('page-change', currentPage + 1)"
       >
@@ -64,7 +66,8 @@
       <label class="text-secondary-500 dark:text-secondary-400 sm:ml-2">Limit</label>
       <select
         v-model.number="selectedLimit"
-        class="px-2 py-1.5 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900"
+        class="h-10 px-2 border border-secondary-300 dark:border-secondary-700 rounded-lg bg-white dark:bg-secondary-900 sm:h-auto sm:py-1.5"
+        aria-label="Rows per page"
         :disabled="disabled"
         @change="emitLimit"
       >
