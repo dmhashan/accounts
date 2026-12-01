@@ -53,6 +53,9 @@
                       >
                         {{ t.is_active ? 'Active' : 'Inactive' }}
                       </span>
+                      <span v-if="t.show_after_member_create" class="px-2 py-0.5 text-[10px] font-semibold rounded-full border bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-800">
+                        After new member
+                      </span>
                     </div>
                     <p v-if="t.description" class="text-xs text-secondary-500 dark:text-secondary-400 line-clamp-2">
                       {{ t.description }}
@@ -116,6 +119,9 @@
                         :class="t.is_active ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800' : 'bg-secondary-100 dark:bg-secondary-800 text-secondary-500 dark:text-secondary-400 border-secondary-200 dark:border-secondary-700'"
                       >
                         {{ t.is_active ? 'Active' : 'Inactive' }}
+                      </span>
+                      <span v-if="t.show_after_member_create" class="ml-1 px-2 py-0.5 text-[10px] font-semibold rounded-full border bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-800 whitespace-nowrap">
+                        After new member
                       </span>
                     </td>
                     <td class="app-table-td text-secondary-500 dark:text-secondary-400">

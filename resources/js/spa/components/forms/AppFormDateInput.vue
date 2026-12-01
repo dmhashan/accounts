@@ -7,6 +7,8 @@
     :disabled="disabled"
     :min-date="min || undefined"
     :max-date="max || undefined"
+    :flow="birthday && !modelValue ? BIRTHDAY_FLOW : undefined"
+    :start-date="birthday && !modelValue ? birthdayStart : undefined"
     teleport
     :dark="isDark"
     @update:model-value="handleUpdate"
@@ -48,9 +50,13 @@ const props = defineProps({
     min:        { type: String, default: undefined },
     max:        { type: String, default: undefined },
     inputClass: { type: String, default: undefined },
+    /** Birth dates: open on the year list, around 25 years ago, then month, then day. */
+    birthday:   { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue', 'change']);
+const BIRTHDAY_FLOW = { steps: ['year', 'month', 'calendar'] };
+const birthdayStart = new Date(new Date().getFullYear() - 25, 0, 1);
 
 const DEFAULT_CLASS = 'app-form-control h-12 w-full rounded-2xl border px-4 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 disabled:cursor-not-allowed disabled:opacity-60';
 

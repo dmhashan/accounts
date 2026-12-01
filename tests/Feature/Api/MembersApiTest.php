@@ -338,16 +338,15 @@ class MembersApiTest extends ApiRouteTestCase
         ]);
     }
 
-    public function testMembersStoreRouteOnlyNeedsNamePhoneAndPlan(): void
+    public function testMembersStoreRouteAllowsNoContactNumberOrEmail(): void
     {
         $this->createRole('member');
         $this->actingAsUser(['users.view', 'users.create']);
 
         $payload = $this->memberPayload([
             'email' => null,
-            'gender' => null,
+            'phone_number' => null,
             'nic' => null,
-            'date_of_birth' => null,
             'address' => null,
             'admission_fee' => null,
             'comment' => null,
@@ -360,19 +359,42 @@ class MembersApiTest extends ApiRouteTestCase
         $this->assertDatabaseHas('members', [
             'id' => $response->json('data.id'),
             'name' => 'John Doe',
-            'gender' => null,
-            'date_of_birth' => null,
+            'phone_number' => null,
+            'gender' => 'male',
         ]);
     }
 
-    public function testMembersStoreRouteStillRequiresPhone(): void
+    public function testMembersStoreRouteRequiresGenderAndDateOfBirth(): void
     {
         $this->createRole('member');
         $this->actingAsUser(['users.view', 'users.create']);
 
-        $this->postJson('/api/members', $this->memberPayload(['phone_number' => null]))
+        $this->postJson('/api/members', $this->memberPayload(['gender' => null, 'date_of_birth' => null]))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['phone_number']);
+            ->assertJsonValidationErrors(['gender', 'date_of_birth']);
+    }
+
+    public function testMembersStoreRouteRejectsFutureDateOfBirth(): void
+    {
+        $this->createRole('member');
+        $this->actingAsUser(['users.view', 'users.create']);
+
+        $this->postJson('/api/members', $this->memberPayload(['date_of_birth' => now()->addDay()->toDateString()]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['date_of_birth' => "Date of birth can't be in the future."]);
+    }
+
+    public function testMembersUpdateRouteKeepsGenderAndDateOfBirthOptional(): void
+    {
+        $this->actingAsUser(['users.view', 'users.edit']);
+        $member = $this->createMember(null, ['gender' => null, 'date_of_birth' => null]);
+
+        $this->putJson('/api/members/' . $member->id, $this->memberPayload([
+            'email' => null,
+            'gender' => null,
+            'date_of_birth' => null,
+            'phone_number' => null,
+        ]))->assertOk();
     }
 
     public function testMembersStoreRouteSendsWelcomeNotificationWithConfiguredLinks(): void

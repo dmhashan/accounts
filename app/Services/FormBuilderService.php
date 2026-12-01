@@ -67,6 +67,8 @@ class FormBuilderService
             'fields' => $this->normalizeFields($validated['fields'] ?? []),
             'translations' => $this->normalizeTranslations($validated['translations'] ?? []),
             'is_active' => $validated['is_active'] ?? true,
+            'show_after_member_create' => $validated['show_after_member_create'] ?? false,
+            'onboarding_order' => $validated['onboarding_order'] ?? null,
         ]);
     }
 
@@ -79,6 +81,8 @@ class FormBuilderService
             'fields' => $this->normalizeFields($validated['fields'] ?? []),
             'translations' => $this->normalizeTranslations($validated['translations'] ?? []),
             'is_active' => $validated['is_active'] ?? $template->is_active,
+            'show_after_member_create' => $validated['show_after_member_create'] ?? $template->show_after_member_create,
+            'onboarding_order' => array_key_exists('onboarding_order', $validated) ? $validated['onboarding_order'] : $template->onboarding_order,
         ]);
 
         return $template->fresh();
@@ -374,6 +378,8 @@ class FormBuilderService
             'title' => $t->title,
             'description' => $t->description,
             'is_active' => $t->is_active,
+            'show_after_member_create' => (bool) $t->show_after_member_create,
+            'onboarding_order' => $t->onboarding_order,
             'created_by' => $t->creator ? ['id' => $t->creator->id, 'name' => $t->creator->name] : null,
             'created_at' => $t->created_at?->format('d M Y'),
         ];
