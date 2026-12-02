@@ -37,10 +37,10 @@ class MemberPortalUrlService
         if (config('app.multitenancy_enabled', true)) {
             $scheme = parse_url(config('app.url'), PHP_URL_SCHEME) ?? 'https';
 
-            return "{$scheme}://{$tenant->domain}." . config('app.domain') . '/profile';
+            return "{$scheme}://{$tenant->domain}." . config('app.domain') . '/member';
         }
 
-        return rtrim(config('app.url'), '/') . '/profile';
+        return rtrim(config('app.url'), '/') . '/member';
     }
 
     private function appendPath(string $baseUrl, string $path): string

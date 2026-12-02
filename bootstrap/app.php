@@ -45,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => App\Http\Middleware\CheckPermission::class,
             'pp.token' => App\Http\Middleware\ResolvePpToken::class,
+            'app.access' => App\Http\Middleware\EnsureAppAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

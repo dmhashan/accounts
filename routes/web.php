@@ -5,6 +5,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Middleware\IdentifyTenant;
 use App\Services\Tenancy\TenantDatabaseManager;
 use App\Services\TenantLandingPageService;
+use App\Support\RoleApps;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Root route - check for tenant
@@ -74,15 +76,28 @@ Route::middleware([IdentifyTenant::class])->group(function () {
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register.form');
     Route::post('/register', [RegisterController::class, 'register'])->name('register');
 
-    // Public member portal (phone + OTP identification) — SPA root and sub-routes
-    Route::get('/profile', function () {
-        return view('members.public-profile');
-    })->name('member.portal');
-    Route::get('/profile/workout', fn () => view('members.public-profile'));
-    Route::get('/profile/transactions', fn () => view('members.public-profile'));
-    Route::get('/profile/profile', fn () => view('members.public-profile'));
-    Route::get('/profile/event/{slug}', fn () => view('members.public-profile'))->where('slug', '[a-z0-9\-]+');
-    Route::get('/profile/notifications', fn () => view('members.public-profile'));
+    // Member app (phone + OTP). It moved from /profile to /member; every old
+    // /profile link (SMS, email, printed QR codes) keeps working through a redirect.
+    Route::get('/member/{path?}', fn () => view('members.public-profile'))
+        ->where('path', '.*')
+        ->name('member.portal');
+    Route::get('/profile/{path?}', function (Request $request, ?string $path = null) {
+        $query = $request->getQueryString();
+
+        return redirect('/member' . ($path ? '/' . $path : '') . ($query ? '?' . $query : ''), 301);
+    })->where('path', '.*');
+
+    // Role apps: three separate SPAs beside the current app (/#/), which is unchanged.
+    foreach (array_keys(RoleApps::APPS) as $roleApp) {
+        Route::get('/' . $roleApp . '/{path?}', fn () => view('apps.shell', [
+            'app' => $roleApp,
+            'appLabel' => RoleApps::APPS[$roleApp]['label'],
+            'themeColor' => ['staff' => '#b91c1c', 'admin' => '#4338ca', 'coach' => '#047857'][$roleApp],
+        ]))
+            ->where('path', '.*')
+            ->middleware('app.access:' . $roleApp)
+            ->name('apps.' . $roleApp);
+    }
 
     // Public campaign registration pages
     Route::get('/campaigns/{slug}', fn () => view('campaigns.public'))

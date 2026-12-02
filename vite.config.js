@@ -23,6 +23,11 @@ export default defineConfig({
                 'resources/js/public-profile.js',
                 'resources/js/public-campaign.js',
                 'resources/js/portal/main.js',
+                // Role apps beside the current app (/#/): /staff, /admin, /coach
+                'resources/css/apps.css',
+                'resources/js/apps/staff/main.js',
+                'resources/js/apps/admin/main.js',
+                'resources/js/apps/coach/main.js',
             ],
             refresh: true,
         }),

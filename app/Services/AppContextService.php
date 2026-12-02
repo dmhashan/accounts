@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\RoleApps;
 
 class AppContextService
 {
@@ -137,7 +138,12 @@ class AppContextService
                 'activity' => $this->hasAnyPermission($user, ['activity.view']),
                 'vouchersManage' => $this->hasAnyPermission($user, ['vouchers.manage']),
                 'formsManage' => $this->hasAnyPermission($user, ['forms.manage']),
+
+                'coachMembers' => $this->hasAnyPermission($user, ['coach.members']),
+                'mealPlans' => $this->hasAnyPermission($user, ['meal_plans.manage']),
             ],
+            // Role apps this user can open (/staff, /admin, /coach), for the app switcher.
+            'apps' => RoleApps::forUser($user),
         ];
     }
 

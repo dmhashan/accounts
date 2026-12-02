@@ -40,9 +40,10 @@ class IdentifyTenant
             $path = $request->getPathInfo();
             $appType = 'Website';
 
-            if (str_starts_with($path, '/profile')) {
+            if (str_starts_with($path, '/member') || str_starts_with($path, '/profile')) {
                 $appType = 'Member Portal';
-            } elseif (str_starts_with($path, '/dashboard') || str_starts_with($path, '/login')) {
+            } elseif (str_starts_with($path, '/dashboard') || str_starts_with($path, '/login')
+                || str_starts_with($path, '/staff') || str_starts_with($path, '/admin') || str_starts_with($path, '/coach')) {
                 $appType = 'Administrator Portal';
             } elseif (auth()->check()) {
                 $appType = 'Administrator Portal';

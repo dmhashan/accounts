@@ -1024,6 +1024,7 @@ class EmployeePaySheetService
             'deductions' => round((float) $item->deductions, 2),
             'net_pay' => round((float) $item->net_pay, 2),
             'notes' => $item->notes,
+            'status' => $item->status,
         ];
     }
 

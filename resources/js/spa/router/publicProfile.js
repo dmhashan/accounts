@@ -23,6 +23,6 @@ const routes = [
 ];
 
 export default createRouter({
-    history: createWebHistory('/profile'),
+    history: createWebHistory('/member'),
     routes,
 });

@@ -13,7 +13,7 @@ class LoginController extends Controller
         $user = Auth::user();
 
         if ($user) {
-            return redirect()->route('dashboard');
+            return redirect()->intended(route('dashboard'));
         }
 
         return view('auth.login');
@@ -38,7 +38,8 @@ class LoginController extends Controller
         if (Auth::attempt($attemptData)) {
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            // Back to the app the person asked for (/staff, /admin, /coach), else the current app.
+            return redirect()->intended(route('dashboard'));
         }
 
         return back()->with('error', 'Invalid username/email or password for this tenant.');
