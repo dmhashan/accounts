@@ -132,6 +132,9 @@
       </div>
     </div>
 
+    <!-- Meal plan from the member's coach (shows only when there is one) -->
+    <MealPlanCard />
+
     <!-- Active Workout Plan -->
     <section v-if="workoutsData.length">
       <div class="flex items-center justify-between mb-3">
@@ -388,6 +391,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import MemberAvatar from '../../../components/ui/MemberAvatar.vue';
+import MealPlanCard from './MealPlanCard.vue';
 import {
     ChevronRight,
     Zap,

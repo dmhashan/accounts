@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MemberMealPlanPublicController;
 use App\Http\Controllers\Api\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,7 @@ Route::prefix('public')->group(function () {
         Route::get('/wallet/transactions', [PublicProfileController::class, 'getWalletTransactions']);
         Route::post('/body-measurements', [PublicProfileController::class, 'storeBodyMeasurement']);
         Route::get('/notifications', [PublicProfileController::class, 'getNotifications']);
+        Route::get('/meal-plan', [MemberMealPlanPublicController::class, 'show']);
         Route::get('/event/{slug}/my-registration', [PublicProfileController::class, 'getMyEventRegistration']);
         Route::put('/event/{slug}/my-registration', [PublicProfileController::class, 'updateMyEventRegistration']);
     });

@@ -58,6 +58,17 @@ class Member extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    /** The staff user (coach) who looks after this member in the Coach app. */
+    public function coach(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'coach_user_id');
+    }
+
+    public function mealPlans(): HasMany
+    {
+        return $this->hasMany(MemberMealPlan::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

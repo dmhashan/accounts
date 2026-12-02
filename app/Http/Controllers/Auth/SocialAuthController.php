@@ -65,7 +65,7 @@ class SocialAuthController extends Controller
         $request->session()->regenerate();
         $request->session()->save();
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 
     private function ensureSupportedProvider(string $provider): void

@@ -124,6 +124,21 @@ class SidebarPermissionCatalog
                 ],
             ],
             [
+                'label' => 'Coach',
+                'permissions' => [
+                    ['name' => 'Coach Members', 'slug' => 'coach.members', 'description' => 'View members, their progress and workouts in the Coach app, record check-ins and take members on as a coach.'],
+                    ['name' => 'Meal Plans', 'slug' => 'meal_plans.manage', 'description' => 'Create and update member meal plans.'],
+                ],
+            ],
+            [
+                'label' => 'Apps',
+                'permissions' => [
+                    ['name' => 'Staff App', 'slug' => 'app.staff', 'description' => 'Open the Staff app (/staff) for front desk work: members, payments, expenses, sales and stock.'],
+                    ['name' => 'Admin App', 'slug' => 'app.admin', 'description' => 'Open the Admin app (/admin) for employees, payroll, money, reports and settings.'],
+                    ['name' => 'Coach App', 'slug' => 'app.coach', 'description' => 'Open the Coach app (/coach) for member progress, workout plans and meal plans.'],
+                ],
+            ],
+            [
                 'label' => 'Member Portal',
                 'permissions' => [
                     ['name' => 'Workout Schedule', 'slug' => 'member.workout.view', 'description' => 'View the member workout schedule sidebar item.'],
