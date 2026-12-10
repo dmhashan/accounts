@@ -19,15 +19,21 @@
         />
 
         <!-- Icon -->
-        <component
-          :is="tab.icon"
-          class="w-5 h-5 transition-transform duration-200"
-          :class="isActive(tab) ? 'scale-110' : 'scale-100'"
-          :stroke-width="isActive(tab) ? 2.3 : 1.8"
-        />
+        <span class="relative">
+          <component
+            :is="tab.icon"
+            class="w-5 h-5 transition-transform duration-200"
+            :class="isActive(tab) ? 'scale-110' : 'scale-100'"
+            :stroke-width="isActive(tab) ? 2.3 : 1.8"
+          />
+          <span
+            v-if="tab.key === 'wallet' && hasDues"
+            class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-zinc-900"
+          />
+        </span>
 
         <!-- Label -->
-        <span class="text-[10px] tracking-tight leading-tight mt-1 truncate">
+        <span class="text-[11px] tracking-tight leading-tight mt-1 truncate max-w-full">
           {{ tab.label }}
         </span>
 
@@ -44,7 +50,11 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { Home, Zap, Scale, Calendar, Wallet, User } from 'lucide-vue-next';
+import { Home, Dumbbell, TrendingUp, Wallet, User } from 'lucide-vue-next';
+
+defineProps({
+    hasDues: { type: Boolean, default: false },
+});
 
 const route  = useRoute();
 const router = useRouter();
@@ -64,10 +74,9 @@ function navigate(path) {
 
 const navTabs = [
     { key: 'home',         path: '/',             label: 'Home',              icon: Home },
-    { key: 'workout',      path: '/workout',      label: 'Workouts',          icon: Zap },
-    { key: 'measurements', path: '/measurements', label: 'Body Stats',        icon: Scale },
-    { key: 'calendar',     path: '/calendar',     label: 'Calendar',          icon: Calendar },
-    { key: 'wallet',       path: '/wallet',       label: 'Wallet & Payments', icon: Wallet },
+    { key: 'workout',      path: '/workout',      label: 'Workouts',          icon: Dumbbell },
+    { key: 'progress',     path: '/progress',     label: 'Progress',          icon: TrendingUp },
+    { key: 'wallet',       path: '/wallet',       label: 'Wallet',            icon: Wallet },
     { key: 'profile',      path: '/profile',      label: 'Profile',           icon: User },
 ];
 </script>

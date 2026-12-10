@@ -26,7 +26,7 @@
     <template v-else>
       <!-- Top Sticky App Bar -->
       <header class="member-portal-header px-4 sm:px-6 py-2.5">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+        <div class="max-w-lg sm:max-w-3xl mx-auto flex items-center justify-between gap-3">
           <!-- Left: Brand or Back Button -->
           <div class="flex items-center gap-2.5 min-w-0">
             <button
@@ -102,7 +102,7 @@
 
       <!-- ── Scrollable Body ────────────────────────────── -->
       <main class="member-portal-main flex-1 overflow-y-auto pt-3 pb-8">
-        <div class="max-w-lg mx-auto px-4 sm:px-5">
+        <div class="max-w-lg sm:max-w-3xl mx-auto px-4 sm:px-5">
           <router-view v-slot="{ Component }">
             <transition name="fade-page" mode="out-in">
               <component
@@ -124,7 +124,11 @@
                 :body-measurement-latest="bodyMeasurementLatest"
                 :body-measurement-previous="bodyMeasurementPrevious"
                 :attendances="attendancesData"
+                :attendance-dates="attendanceDates"
+                :attendance-today="attendanceToday"
+                :attendance-loading="attendanceLoading"
                 :tenant-logo-url="tenantLogoUrl"
+                @open-share="openShare"
                 @open-workout="openWorkout"
                 @open-sale="openSale"
                 @open-payment="openPayment"
@@ -136,7 +140,22 @@
       </main>
 
       <!-- Bottom Navigation Dock -->
-      <BottomNavBar />
+      <BottomNavBar :has-dues="hasDues" />
+
+      <!-- ── Share attendance (image for social media) ── -->
+      <ShareAttendanceSheet
+        v-if="currentToken"
+        :open="shareOpen"
+        :initial-period="sharePeriod"
+        :dates="attendanceDates"
+        :ranks="attendanceRanks"
+        :today="attendanceToday"
+        :meta="meta"
+        :tenant="tenantDetails"
+        :token="currentToken || ''"
+        @close="shareOpen = false"
+        @track="track"
+      />
 
       <!-- ── Workout Preview Modal / Bottom Sheet ───────── -->
       <Teleport to="body">
@@ -329,6 +348,9 @@ import LoadingScreen    from '../components/PublicProfileApp/LoadingScreen.vue';
 import IdentifyScreen   from '../components/PublicProfileApp/IdentifyScreen.vue';
 import OtpScreen        from '../components/PublicProfileApp/OtpScreen.vue';
 import BottomNavBar     from '../components/PublicProfileApp/BottomNavBar.vue';
+import ShareAttendanceSheet from '../components/PublicProfileApp/ShareAttendanceSheet.vue';
+import { dateKey }      from '../components/PublicProfileApp/share/attendanceStats.js';
+import { parseMoney }   from '../components/PublicProfileApp/portalFormat.js';
 import MemberAvatar     from '../../components/ui/MemberAvatar.vue';
 
 import WorkoutProgramPreviewCard from '../components/WorkoutProgramPreviewCard.vue';
@@ -397,6 +419,50 @@ const meta                   = ref({});
 
 const tenantName    = computed(() => window.__tenantName || '');
 const tenantLogoUrl = computed(() => window.__tenantLogoUrl || null);
+const tenantDetails = computed(() => ({
+    name:    window.__tenantName || meta.value.tenant_name || '',
+    logoUrl: window.__tenantLogoUrl || null,
+    address: window.__tenantAddress || '',
+    phone:   window.__tenantPhone || '',
+    email:   window.__tenantEmail || '',
+    website: window.location.host,
+}));
+
+// ── Attendance history (full, for streaks and share cards) ──
+const attendanceDates   = ref([]);
+const attendanceRanks   = ref({});
+const attendanceToday   = ref(dateKey(new Date()));
+const attendanceLoading = ref(false);
+
+async function loadAttendance(token) {
+    attendanceLoading.value = true;
+    try {
+        const res = await fetch(`/api/public/attendance?today=${dateKey(new Date())}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-PP-Token': token },
+        });
+        if (res.ok) {
+            const data = await res.json();
+            attendanceDates.value = data.dates || [];
+            attendanceRanks.value = data.ranks || {};
+            if (data.today) attendanceToday.value = data.today;
+        }
+    } catch {
+        // Fall back to the recent check-ins sent with the profile
+    } finally {
+        attendanceLoading.value = false;
+    }
+}
+
+const hasDues = computed(() => Math.abs(parseMoney(meta.value.total_outstanding)) > 0);
+
+// ── Share sheet ──
+const shareOpen   = ref(false);
+const sharePeriod = ref('month');
+function openShare(period = 'month') {
+    sharePeriod.value = period;
+    shareOpen.value = true;
+    track('attendance_share_open', { metadata: { period } });
+}
 
 // ── Nav state ──────────────────────────────────────────────
 const router        = useRouter();
@@ -413,11 +479,10 @@ const showBackButton = computed(() => {
 });
 
 const currentSectionTitle = computed(() => {
-    if (route.path === '/') return 'Overview';
+    if (route.path === '/') return 'Home';
     if (route.path.startsWith('/workout')) return 'Workouts';
-    if (route.path.startsWith('/measurements')) return 'Body Measurements';
-    if (route.path.startsWith('/calendar')) return 'Calendar';
-    if (route.path.startsWith('/wallet') || route.path.startsWith('/transactions')) return 'Wallet & Payments';
+    if (route.path.startsWith('/progress')) return 'Progress';
+    if (route.path.startsWith('/wallet') || route.path.startsWith('/transactions')) return 'Wallet';
     if (route.path.startsWith('/profile')) return 'Profile';
     if (route.path.startsWith('/notifications')) return 'Messages';
     if (route.path.startsWith('/event/')) return 'Event';
@@ -434,6 +499,7 @@ function handleBack() {
 
 function handleKeydown(e) {
     if (e.key === 'Escape') {
+        if (shareOpen.value) shareOpen.value = false;
         if (activeWorkout.value) closeWorkout();
         if (activeSale.value) closeSale();
         if (activePayment.value) closePayment();
@@ -547,7 +613,9 @@ async function loadProfile(token) {
         bodyMeasurementLatest.value   = data.body_measurement_latest || null;
         bodyMeasurementPrevious.value = data.body_measurement_previous || null;
         attendancesData.value         = data.attendances || [];
+        attendanceDates.value         = [...new Set((data.attendances || []).map(a => a.date).filter(Boolean))].sort();
         screen.value                 = 'profile';
+        loadAttendance(token);
     } catch {
         localStorage.removeItem(MEMBER_ID_KEY);
         currentToken.value = null;
@@ -607,6 +675,9 @@ function logout() {
     otherPaymentsData.value      = [];
     walletTransactions.value     = [];
     walletTxMeta.value           = { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+    attendanceDates.value        = [];
+    attendanceRanks.value        = {};
+    shareOpen.value              = false;
     phone.value        = '';
     otpCode.value      = '';
     error.value        = '';
