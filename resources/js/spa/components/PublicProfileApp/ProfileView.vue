@@ -115,43 +115,26 @@
       </div>
     </section>
 
-    <!-- Membership & Activity Stats -->
+    <!-- Membership & appearance -->
     <section>
       <div class="flex items-center gap-2 mb-2.5 px-1">
-        <Activity class="w-4 h-4 text-emerald-500" :stroke-width="2.2" />
+        <ShieldCheck class="w-4 h-4 text-emerald-500" :stroke-width="2.2" />
         <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Account Overview
+          Membership
         </h3>
       </div>
 
       <div class="pp-glass-card rounded-3xl overflow-hidden divide-y divide-gray-100 dark:divide-zinc-800/60 shadow-sm">
         <div class="flex items-center gap-3.5 px-4 sm:px-5 py-3.5">
-          <div class="w-9 h-9 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-500 flex items-center justify-center shrink-0">
-            <Zap class="w-4 h-4" :stroke-width="2" />
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              Assigned Workout Plans
-            </p>
-            <p class="text-sm font-bold text-gray-900 dark:text-white mt-0.5">
-              {{ workoutsData.length }} program{{ workoutsData.length === 1 ? '' : 's' }}
-            </p>
-          </div>
-          <span v-if="workoutsData.length" class="text-[10px] font-extrabold text-white bg-red-500 px-2 py-0.5 rounded-full">
-            Active
-          </span>
-        </div>
-
-        <div class="flex items-center gap-3.5 px-4 sm:px-5 py-3.5">
           <div class="w-9 h-9 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 flex items-center justify-center shrink-0">
-            <Receipt class="w-4 h-4" :stroke-width="2" />
+            <ShieldCheck class="w-4 h-4" :stroke-width="2" />
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              Total Payments &amp; Invoices
+              Valid until
             </p>
             <p class="text-sm font-bold text-gray-900 dark:text-white mt-0.5">
-              {{ (paymentsData.length || 0) + (salesData.length || 0) }} record{{ ((paymentsData.length || 0) + (salesData.length || 0)) === 1 ? '' : 's' }}
+              {{ membershipEnd ? formatShortDate(membershipEnd) : 'No membership on record' }}
             </p>
           </div>
         </div>
@@ -162,14 +145,29 @@
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-              Prepaid Wallet
+              Prepaid wallet
             </p>
             <p class="text-sm font-bold text-gray-900 dark:text-white mt-0.5">
               {{ formatMoney(meta.current_balance ?? 0) }} available
             </p>
           </div>
         </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
+          <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-2xl bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 flex items-center justify-center shrink-0">
+              <Moon class="w-4 h-4" :stroke-width="2" />
+            </div>
+            <p class="text-sm font-bold text-gray-900 dark:text-white">
+              Appearance
+            </p>
+          </div>
+          <SegmentedControl v-model="appearance" :options="appearanceOptions" class="w-full sm:w-64" />
+        </div>
       </div>
+      <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center mt-3">
+        To change your details, ask the front desk.
+      </p>
     </section>
 
     <!-- Sign Out Action -->
@@ -193,23 +191,58 @@ import {
     Phone,
     PersonStanding,
     Calendar,
-    Zap,
-    Receipt,
     CreditCard,
-    Activity,
     LogOut,
+    Moon,
+    ShieldCheck,
 } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 import MemberAvatar from '../../../components/ui/MemberAvatar.vue';
+import SegmentedControl from './SegmentedControl.vue';
+import { formatShortDate, membershipEndDate } from './portalFormat.js';
 
-defineProps({
+const props = defineProps({
     meta:         { type: Object, default: () => ({}) },
     initials:     { type: String, default: '' },
     workoutsData: { type: Array,  default: () => [] },
     salesData:    { type: Array,  default: () => [] },
     paymentsData: { type: Array,  default: () => [] },
+    membershipPayments: { type: Array, default: () => [] },
 });
 
 defineEmits(['logout']);
+
+const membershipEnd = computed(() => membershipEndDate(props.paymentsData.length ? props.paymentsData : props.membershipPayments));
+
+// Same key the Blade shell reads before the app loads, so there is no flash.
+const THEME_KEY = 'member_portal_theme';
+const appearanceOptions = [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: 'Auto' }];
+const appearance = ref(readTheme());
+
+function readTheme() {
+    try {
+        return localStorage.getItem(THEME_KEY) || 'auto';
+    } catch {
+        return 'auto';
+    }
+}
+
+function applyTheme(mode) {
+    const dark = mode === 'auto'
+        ? window.matchMedia?.('(prefers-color-scheme: dark)').matches
+        : mode === 'dark';
+    document.documentElement.classList.toggle('dark', !!dark);
+}
+
+watch(appearance, (mode) => {
+    try {
+        if (mode === 'auto') localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, mode);
+    } catch {
+        // private mode: still apply for this visit
+    }
+    applyTheme(mode);
+});
 
 function capitalize(val) {
     if (!val) return '-';

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\MemberMealPlanPublicController;
+use App\Http\Controllers\Api\MemberPortalShareController;
 use App\Http\Controllers\Api\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +20,12 @@ Route::prefix('public')->group(function () {
     // Public gym member terms and conditions
     Route::get('/terms-and-conditions', [PublicProfileController::class, 'termsAndConditions']);
 
+    // Gym logo served same-origin so share images drawn on a canvas can be exported
+    Route::get('/share-assets/logo', [MemberPortalShareController::class, 'logo']);
+
     Route::middleware('pp.token')->group(function () {
+        Route::get('/attendance', [MemberPortalShareController::class, 'attendance']);
+        Route::get('/share-assets/photo', [MemberPortalShareController::class, 'photo']);
         Route::get('/member-profile', [PublicProfileController::class, 'getProfile']);
         Route::get('/wallet/transactions', [PublicProfileController::class, 'getWalletTransactions']);
         Route::post('/body-measurements', [PublicProfileController::class, 'storeBodyMeasurement']);

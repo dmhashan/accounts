@@ -1,8 +1,11 @@
 <template>
-  <div class="space-y-5 pb-6">
+  <div class="space-y-5" :class="embedded ? '' : 'pb-6'">
     <!-- Header -->
-    <div class="pt-2 pb-1 flex items-center justify-between">
-      <div>
+    <div class="flex items-center justify-between" :class="embedded ? '' : 'pt-2 pb-1'">
+      <p v-if="embedded" class="text-xs font-semibold text-gray-500 dark:text-gray-400">
+        {{ latestEntry ? `Last logged ${latestEntry.measurement_date}` : 'No entries yet' }}
+      </p>
+      <div v-else>
         <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
           Body Measurements
         </h1>
@@ -79,6 +82,82 @@
       </div>
     </div>
 
+    <!-- ── WEIGHT TREND ────────────────────────────────────── -->
+    <section v-if="trend.points.length >= 2" class="pp-glass-card rounded-3xl p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-extrabold text-gray-900 dark:text-white tracking-tight">
+          Weight trend
+        </h2>
+        <span
+          class="text-xs font-bold"
+          :class="trend.change <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
+        >{{ trend.change > 0 ? '+' : '' }}{{ trend.change }} kg since {{ trend.points[0].short }}</span>
+      </div>
+      <svg
+        :viewBox="`0 0 ${trend.w} ${trend.h}`"
+        class="w-full h-36 text-gray-200 dark:text-zinc-800"
+        role="img"
+        :aria-label="`Weight from ${trend.points[0].weight} to ${trend.points[trend.points.length - 1].weight} kg`"
+      >
+        <defs>
+          <linearGradient
+            id="pp-weight-fill"
+            x1="0"
+            x2="0"
+            y1="0"
+            y2="1"
+          >
+            <stop offset="0" stop-color="#ef4444" stop-opacity="0.3" />
+            <stop offset="1" stop-color="#ef4444" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <line
+          v-for="y in [28, 58, 88]"
+          :key="y"
+          x1="0"
+          :x2="trend.w"
+          :y1="y"
+          :y2="y"
+          stroke="currentColor"
+          stroke-dasharray="3 4"
+        />
+        <path :d="trend.area" fill="url(#pp-weight-fill)" />
+        <path
+          :d="trend.line"
+          fill="none"
+          stroke="#ef4444"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <g v-for="(p, i) in trend.points" :key="i">
+          <circle
+            :cx="p.x"
+            :cy="p.y"
+            r="4"
+            fill="#ef4444"
+          />
+          <text
+            v-if="trend.points.length <= 8 || i === 0 || i === trend.points.length - 1"
+            :x="p.x"
+            :y="p.y - 9"
+            font-size="10"
+            font-weight="700"
+            :text-anchor="i === 0 ? 'start' : (i === trend.points.length - 1 ? 'end' : 'middle')"
+            class="fill-gray-700 dark:fill-gray-200"
+          >{{ p.weight }}</text>
+          <text
+            v-if="trend.points.length <= 6 || i === 0 || i === trend.points.length - 1"
+            :x="p.x"
+            :y="trend.h - 2"
+            font-size="9"
+            :text-anchor="i === 0 ? 'start' : (i === trend.points.length - 1 ? 'end' : 'middle')"
+            class="fill-gray-400 dark:fill-gray-500"
+          >{{ p.short }}</text>
+        </g>
+      </svg>
+    </section>
+
     <!-- ── LATEST TAPE MEASUREMENTS GRID ───────────────────── -->
     <section class="space-y-3">
       <div class="flex items-center justify-between px-1">
@@ -100,10 +179,18 @@
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-gray-500 truncate">
               {{ field.label }}
             </p>
-            <p class="text-base font-black text-gray-900 dark:text-white mt-0.5">
-              {{ field.value !== null ? field.value : '-' }}
-              <span v-if="field.value !== null" class="text-xs font-bold text-gray-400">in</span>
+            <p v-if="field.value !== null && field.value !== undefined" class="text-base font-black text-gray-900 dark:text-white mt-0.5">
+              {{ field.value }}
+              <span class="text-xs font-bold text-gray-400">in</span>
             </p>
+            <button
+              v-else
+              type="button"
+              class="text-sm font-black text-red-600 dark:text-red-400 mt-0.5"
+              @click="showModal = true"
+            >
+              + Add
+            </button>
           </div>
           <div
             v-if="getFieldDiff(field.key) !== null"
@@ -121,7 +208,7 @@
           No body measurements recorded yet
         </p>
         <p class="text-xs text-gray-400 mt-0.5">
-          Click "Log Entry" above to add your first measurement record.
+          Tap "Log Entry" to add your first measurement.
         </p>
       </div>
     </section>
@@ -281,6 +368,7 @@ import { ref, computed, reactive, onMounted } from 'vue';
 import { Scale, Ruler, Activity, Plus, Calendar, X } from 'lucide-vue-next';
 
 const props = defineProps({
+    embedded:              { type: Boolean, default: false },
     meta:                  { type: Object, default: () => ({}) },
     bodyMeasurements:      { type: Array,  default: () => [] },
     bodyMeasurementFields: { type: Array,  default: () => [] },
@@ -343,6 +431,32 @@ const latestFields = computed(() => {
         ...f,
         value: latestEntry.value.measurements?.[f.key] ?? null,
     }));
+});
+
+// Last 8 weigh-ins, oldest first, plotted in a 320x140 box
+const trend = computed(() => {
+    const w = 320, h = 140, padX = 6, top = 22, bottom = h - 18;
+    const rows = [...records.value]
+        .filter(r => r.weight && r.measurement_date)
+        .sort((a, b) => a.measurement_date.localeCompare(b.measurement_date))
+        .slice(-8);
+    if (rows.length < 2) return { w, h, points: [], line: '', area: '', change: 0 };
+    const weights = rows.map(r => Number(r.weight));
+    const min = Math.min(...weights), max = Math.max(...weights);
+    const span = max - min || 1;
+    const points = rows.map((r, i) => {
+        const [y, m, d] = r.measurement_date.split('-').map(Number);
+        return {
+            x: padX + (i * (w - padX * 2)) / (rows.length - 1),
+            y: top + ((max - Number(r.weight)) / span) * (bottom - top),
+            weight: Math.round(Number(r.weight) * 10) / 10,
+            short: new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        };
+    });
+    const line = points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const area = `${line} L${points[points.length - 1].x.toFixed(1)} ${bottom} L${points[0].x.toFixed(1)} ${bottom} Z`;
+    const change = Math.round((weights[weights.length - 1] - weights[0]) * 10) / 10;
+    return { w, h, points, line, area, change };
 });
 
 function getFieldDiff(key) {

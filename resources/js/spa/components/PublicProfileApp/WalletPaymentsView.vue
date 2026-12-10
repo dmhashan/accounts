@@ -7,13 +7,13 @@
           Wallet &amp; Payments
         </h1>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">
-          Prepaid balance, membership bills, invoices &amp; transaction records
+          Balance, dues and receipts. Pay or top up at the front desk.
         </p>
       </div>
 
       <div
-        v-if="parseFloat(meta.total_outstanding || 0) > 0"
-        class="px-3 py-1 rounded-full text-xs font-black bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 animate-pulse flex items-center gap-1.5 shrink-0"
+        v-if="hasDues"
+        class="px-3 py-1 rounded-full text-xs font-black bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 flex items-center gap-1.5 shrink-0"
       >
         <span class="w-1.5 h-1.5 rounded-full bg-red-500" />
         <span>Due: {{ meta.total_outstanding }}</span>
@@ -55,8 +55,8 @@
         <Receipt class="w-4 h-4 text-blue-500" :stroke-width="2" />
         <span>Invoices &amp; Bills</span>
         <span
-          v-if="parseFloat(meta.total_outstanding || 0) > 0"
-          class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-red-500 text-white animate-pulse"
+          v-if="hasDues"
+          class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-red-500 text-white"
         >
           {{ outstandingTransactions.length }}
         </span>
@@ -249,7 +249,7 @@
     <div v-else class="space-y-4">
       <!-- Outstanding Alert Card -->
       <div
-        v-if="parseFloat(meta.total_outstanding || 0) > 0"
+        v-if="hasDues"
         class="p-4 rounded-3xl bg-gradient-to-r from-red-500/10 via-rose-500/10 to-amber-500/10 dark:from-red-950/40 dark:via-rose-950/30 dark:to-zinc-900 border border-red-500/20 flex items-center justify-between gap-3 shadow-sm"
       >
         <div class="flex items-center gap-3">
@@ -450,6 +450,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { parseMoney } from './portalFormat.js';
 import {
     CreditCard,
     Receipt,
@@ -482,7 +483,9 @@ const emit = defineEmits(['open-sale', 'open-payment']);
 const MEMBER_KEY = 'public_profile_member_id';
 
 // Section Tab: 'wallet' or 'payments'
-const activeSection = ref('wallet');
+const hasDues = computed(() => Math.abs(parseMoney(props.meta.total_outstanding)) > 0);
+// Open on what needs attention: dues first, otherwise the wallet.
+const activeSection = ref(hasDues.value ? 'payments' : 'wallet');
 
 // Wallet state
 const walletTransactionsList = ref([...props.walletTransactions]);

@@ -1,178 +1,172 @@
 <template>
   <div class="space-y-4 pb-6">
-    <!-- Header -->
-    <div class="flex items-center justify-between pt-2 pb-1">
-      <div>
-        <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-          Workout Programs
-        </h1>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">
-          Assigned training routines &amp; exercise schedules
-        </p>
-      </div>
-
-      <span
-        v-if="workoutsData.length"
-        class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
-      >
-        {{ workoutsData.length }} Plan{{ workoutsData.length > 1 ? 's' : '' }}
-      </span>
+    <div class="pt-2">
+      <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+        Workout plans
+      </h1>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">
+        Plans your coach assigned to you
+      </p>
     </div>
 
     <!-- Empty State -->
     <div
       v-if="!workoutsData.length"
-      class="pp-glass-card rounded-3xl p-12 flex flex-col items-center justify-center text-center gap-3 text-gray-400"
+      class="pp-glass-card rounded-3xl p-10 flex flex-col items-center justify-center text-center gap-3"
     >
-      <div class="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center">
-        <Dumbbell class="w-8 h-8" :stroke-width="1.8" />
+      <div class="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-zinc-800 text-gray-400 flex items-center justify-center">
+        <Dumbbell class="w-7 h-7" :stroke-width="1.6" />
       </div>
-      <div>
-        <p class="text-base font-bold text-gray-800 dark:text-gray-200">
-          No Workout Plans Assigned
-        </p>
-        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1 max-w-xs">
-          Your gym trainer has not assigned any workout routines yet. Ask your instructor to assign a plan.
-        </p>
-      </div>
+      <p class="text-sm font-bold text-gray-800 dark:text-gray-200">
+        No workout plans yet
+      </p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 max-w-xs">
+        When your coach assigns a plan, it will show up here.
+      </p>
     </div>
 
-    <!-- Programs List -->
-    <div v-else class="space-y-3">
-      <button
-        v-for="(workout, i) in workoutsData"
-        :key="i"
-        type="button"
-        class="w-full text-left rounded-3xl p-4 sm:p-5 transition-all duration-200 focus:outline-none active:scale-[0.99] group cursor-pointer"
-        :class="i === 0
-          ? 'pp-membership-card shadow-lg shadow-red-500/10'
-          : 'pp-glass-card hover:shadow-md'"
-        @click="$emit('open-workout', workout)"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span
-                v-if="i === 0"
-                class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500 text-white shadow-sm"
-              >
-                Active
-              </span>
-              <span
-                v-else
-                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400"
-              >
-                Plan {{ i + 1 }}
-              </span>
+    <template v-else>
+      <SegmentedControl v-model="tab" :options="tabs" />
 
-              <!-- Type Badge -->
-              <span
-                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
-                :class="i === 0 ? 'bg-white/20 text-white' : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'"
-              >
-                {{ getBadgeLabel(workout) }}
-              </span>
-
-              <span
-                v-if="workout.effective_date"
-                class="text-[11px] font-medium"
-                :class="i === 0 ? 'text-zinc-400' : 'text-gray-400 dark:text-gray-500'"
-              >
-                Started {{ workout.effective_date }}
-              </span>
-            </div>
-
-            <h3
-              class="text-lg font-black leading-snug truncate"
-              :class="i === 0 ? 'text-white' : 'text-gray-900 dark:text-white group-hover:text-red-500 transition-colors'"
-            >
-              {{ workout.title }}
-            </h3>
-
-            <p
-              v-if="workout.creator_name"
-              class="text-xs mt-0.5"
-              :class="i === 0 ? 'text-zinc-400' : 'text-gray-500 dark:text-gray-400'"
-            >
-              Assigned by {{ workout.creator_name }}
-            </p>
-          </div>
-
-          <div
-            class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-            :class="i === 0 ? 'bg-red-500 text-white shadow-md shadow-red-500/30' : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300'"
-          >
-            <component :is="getWorkoutIcon(workout)" class="w-5 h-5" :stroke-width="2" />
-          </div>
-        </div>
-
-        <!-- Meta breakdown chips -->
-        <div
-          class="grid grid-cols-3 gap-2 mt-4 pt-3 text-center text-xs"
-          :class="i === 0 ? 'border-t border-zinc-800' : 'border-t border-gray-100 dark:border-zinc-800/60'"
+      <div class="space-y-3 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-3 sm:items-start">
+        <article
+          v-for="plan in shownPlans"
+          :key="plan.id"
+          class="pp-glass-card rounded-3xl p-4 space-y-3"
+          :class="plan === current ? 'ring-1 ring-red-500/30' : ''"
         >
-          <div :class="i === 0 ? 'bg-white/5 rounded-xl p-1.5' : 'bg-gray-50 dark:bg-zinc-800/50 rounded-xl p-1.5'">
-            <span class="block text-[10px] uppercase tracking-wider font-bold" :class="i === 0 ? 'text-zinc-400' : 'text-gray-400'">
-              {{ workout.type === 'file' ? 'Format' : (workout.type === 'text' ? 'Format' : 'Duration') }}
-            </span>
-            <span class="font-extrabold truncate block" :class="i === 0 ? 'text-white' : 'text-gray-900 dark:text-white'">
-              {{ workout.type === 'file' ? (workout.file_name?.endsWith('.pdf') ? 'PDF Document' : 'Image File') : (workout.type === 'text' ? 'Rich Text' : (workout.duration_weeks ? `${workout.duration_weeks} wks` : '-')) }}
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase"
+                  :class="plan === current ? 'bg-red-500 text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300'"
+                >{{ plan === current ? 'Active' : 'Earlier' }}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400">{{ planKind(plan) }}</span>
+              </div>
+              <h3 class="text-base font-black text-gray-900 dark:text-white pt-2 leading-snug">
+                {{ planTitle(plan) }}
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                {{ subtitle(plan) }}
+              </p>
+              <p v-if="plan.file_name && planTitle(plan) !== plan.title" class="text-[11px] text-gray-400 dark:text-gray-500 font-mono mt-1 truncate">
+                {{ plan.file_name }}
+              </p>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-zinc-800 text-red-500 flex items-center justify-center shrink-0">
+              <component :is="iconFor(plan)" class="w-5 h-5" :stroke-width="2" />
             </span>
           </div>
 
-          <div :class="i === 0 ? 'bg-white/5 rounded-xl p-1.5' : 'bg-gray-50 dark:bg-zinc-800/50 rounded-xl p-1.5'">
-            <span class="block text-[10px] uppercase tracking-wider font-bold" :class="i === 0 ? 'text-zinc-400' : 'text-gray-400'">
-              {{ workout.type === 'file' ? 'File Size' : (workout.type === 'text' ? 'Content' : 'Routines') }}
-            </span>
-            <span class="font-extrabold truncate block" :class="i === 0 ? 'text-white' : 'text-gray-900 dark:text-white'">
-              {{ workout.type === 'file' ? (formatFileSize(workout.file_size) || 'Attached') : (workout.type === 'text' ? 'Formatted' : `${workout.days?.length || 0} routines`) }}
-            </span>
+          <!-- Program days -->
+          <div v-if="plan.days?.length" class="rounded-2xl border border-gray-200/70 dark:border-zinc-800 divide-y divide-gray-200/70 dark:divide-zinc-800 overflow-hidden">
+            <div v-for="day in plan.days" :key="day.day_number">
+              <button
+                type="button"
+                class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left"
+                :aria-expanded="isOpen(plan, day)"
+                @click="toggle(plan, day)"
+              >
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-gray-900 dark:text-white truncate">
+                    Day {{ day.day_number }}<template v-if="day.title">
+                      : {{ day.title }}
+                    </template>
+                  </p>
+                  <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                    {{ exerciseCount(day) }} exercise{{ exerciseCount(day) === 1 ? '' : 's' }}
+                  </p>
+                </div>
+                <ChevronDown class="w-4 h-4 text-gray-400 shrink-0 transition-transform" :class="isOpen(plan, day) ? 'rotate-180' : ''" />
+              </button>
+              <ul v-if="isOpen(plan, day)" class="px-3 pb-3 space-y-1.5">
+                <li
+                  v-for="(ex, i) in day.exercises"
+                  :key="i"
+                  class="flex items-center justify-between gap-2 rounded-xl bg-gray-50 dark:bg-zinc-950/60 px-3 py-2"
+                >
+                  <span class="text-xs font-semibold text-gray-800 dark:text-gray-200 min-w-0 truncate">{{ ex.exercise_name }}</span>
+                  <span class="text-[11px] text-gray-500 dark:text-gray-400 shrink-0">
+                    <template v-if="ex.sets">{{ ex.sets }} × {{ ex.reps || '—' }}</template>
+                    <template v-if="ex.rest_seconds"> · {{ ex.rest_seconds }}s rest</template>
+                  </span>
+                </li>
+                <li v-if="!day.exercises?.length" class="text-[11px] text-gray-400 px-1">
+                  No exercises listed for this day.
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div :class="i === 0 ? 'bg-white/5 rounded-xl p-1.5' : 'bg-gray-50 dark:bg-zinc-800/50 rounded-xl p-1.5'">
-            <span class="block text-[10px] uppercase tracking-wider font-bold" :class="i === 0 ? 'text-zinc-400' : 'text-gray-400'">
-              {{ workout.type === 'file' ? 'Access' : (workout.type === 'text' ? 'Action' : 'Extras') }}
-            </span>
-            <span class="font-extrabold truncate block" :class="i === 0 ? 'text-white' : 'text-gray-900 dark:text-white'">
-              {{ workout.type === 'file' ? 'View/Download' : (workout.type === 'text' ? 'Read Plan' : `${workout.extras?.length || 0} extras`) }}
-            </span>
+          <div class="flex justify-between gap-2 pt-2 border-t border-gray-100 dark:border-zinc-800 text-xs text-gray-500 dark:text-gray-400">
+            <span class="truncate">{{ plan.creator_name ? `By ${plan.creator_name}` : 'From your gym' }}</span>
+            <span v-if="plan.effective_date" class="shrink-0">From {{ formatShortDate(plan.effective_date) }}</span>
           </div>
-        </div>
-      </button>
-    </div>
+
+          <button
+            type="button"
+            class="w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"
+            :class="plan === current ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-white'"
+            @click="$emit('open-workout', plan)"
+          >
+            {{ actionLabel(plan) }} <ChevronRight class="w-4 h-4" />
+          </button>
+        </article>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { Zap, Dumbbell, FileText, FileSpreadsheet, Image as ImageIcon } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { ChevronDown, ChevronRight, Dumbbell, FileText, Image as ImageIcon } from 'lucide-vue-next';
+import SegmentedControl from './SegmentedControl.vue';
+import { exerciseCount, formatShortDate, isPdf, planKind, planTitle } from './portalFormat.js';
 
-defineProps({
+const props = defineProps({
     workoutsData: { type: Array, default: () => [] },
 });
 
 defineEmits(['open-workout']);
 
-function getBadgeLabel(workout) {
-    if (workout.type === 'file') {
-        return workout.file_name?.endsWith('.pdf') ? 'PDF Plan' : 'Image Plan';
-    }
-    if (workout.type === 'text') return 'Custom Routine';
-    return 'Program Routine';
+const tab = ref('current');
+const current = computed(() => props.workoutsData[0] || null);
+const history = computed(() => props.workoutsData.slice(1));
+const tabs = computed(() => [
+    { value: 'current', label: 'Current', count: current.value ? 1 : 0 },
+    { value: 'history', label: 'History', count: history.value.length },
+]);
+const shownPlans = computed(() => (tab.value === 'current' ? (current.value ? [current.value] : []) : history.value));
+
+const open = ref(new Set());
+const dayKey = (plan, day) => `${plan.id}:${day.day_number}`;
+function isOpen(plan, day) { return open.value.has(dayKey(plan, day)); }
+function toggle(plan, day) {
+    const next = new Set(open.value);
+    const k = dayKey(plan, day);
+    next.has(k) ? next.delete(k) : next.add(k);
+    open.value = next;
 }
 
-function getWorkoutIcon(workout) {
-    if (workout.type === 'file') {
-        if (workout.file_name?.endsWith('.pdf')) return FileSpreadsheet;
-        return ImageIcon;
+function subtitle(plan) {
+    if (plan.days?.length) {
+        return [`${plan.days.length} day${plan.days.length === 1 ? '' : 's'}`, plan.duration_weeks ? `${plan.duration_weeks} weeks` : null].filter(Boolean).join(' · ');
     }
-    if (workout.type === 'text') return FileText;
-    return Zap;
+    if (plan.type === 'file') return isPdf(plan) ? 'PDF from your coach' : 'Image from your coach';
+    if (plan.type === 'text') return 'Written plan from your coach';
+    return 'Workout plan';
 }
 
-function formatFileSize(bytes) {
-    if (!bytes) return '';
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+function iconFor(plan) {
+    if (plan.type === 'file') return isPdf(plan) ? FileText : ImageIcon;
+    if (plan.type === 'text') return FileText;
+    return Dumbbell;
+}
+
+function actionLabel(plan) {
+    if (plan.type === 'file') return isPdf(plan) ? 'Open PDF' : 'View image';
+    if (plan.type === 'text') return 'Read plan';
+    return 'Open program';
 }
 </script>
