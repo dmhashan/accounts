@@ -35,7 +35,8 @@ bootV2App({
             // Tab order from the v2 design: Today, Members, Sell, Money, More.
             { label: 'Today', to: '/', icon: House },
             (p.members || p.membersList) && { label: 'Members', to: '/members', icon: Users, match: ['/members', '/wallet-topups'] },
-            (p.sales || p.salesCreate) && { label: 'Sell', to: '/sales/new', icon: ShoppingCart, match: ['/sales'] },
+            // On phones Sell sits in the + button of the tab bar.
+            (p.sales || p.salesCreate) && { label: 'Sell', to: '/sales/new', icon: ShoppingCart, match: ['/sales'], desktopOnly: true },
             (p.payments || p.paymentsManage || p.expenses) && { label: 'Money', to: '/money', icon: WalletCards, match: ['/money', '/accounting'] },
             { label: 'More', to: '/more', icon: LayoutGrid, match: ['/more', '/inventory', '/reports'] },
         ].filter(Boolean);

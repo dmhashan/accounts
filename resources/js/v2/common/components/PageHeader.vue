@@ -1,5 +1,5 @@
 <template>
-  <header class="v2-ptop" :class="{ 'v2-ptop-home': home }">
+  <header ref="headRef" class="v2-ptop" :class="{ 'v2-ptop-home': home }">
     <RouterLink
       v-if="back"
       :to="back"
@@ -39,11 +39,11 @@
 <script setup>
 // Page top from the v2 design. On phones: back arrow, 19px title and actions.
 // From 700px: the desktop top bar with a 24px title, a member search and actions.
-import { ref } from 'vue';
+import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowLeft, Search } from 'lucide-vue-next';
 
-defineProps({
+const props = defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
   back: { type: [String, Object], default: null },
@@ -53,6 +53,22 @@ defineProps({
 });
 
 const router = useRouter();
+const headRef = ref(null);
+
+// Tell the app frame where this title is, so phones can show a thin title strip
+// once it has scrolled away.
+const registerHead = inject('v2PageHead', null);
+let unregister = null;
+onMounted(() => {
+  if (!registerHead || !headRef.value) return;
+  unregister = registerHead({
+    el: headRef.value,
+    get title() { return props.title; },
+    get back() { return props.back; },
+    get backLabel() { return props.backLabel; },
+  });
+});
+onBeforeUnmount(() => unregister?.());
 const term = ref('');
 const searchId = `v2-top-search-${Math.random().toString(36).slice(2, 8)}`;
 

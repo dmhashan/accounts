@@ -110,25 +110,25 @@
             See all {{ expiring.length }}
           </RouterLink>
         </div>
-        <div v-if="loading" class="v2-card-pad">
-          <div class="v2-skeleton" style="height: 120px" />
-        </div>
-        <p v-else-if="!expiring.length" class="v2-empty">
-          No renewals due this week.
-        </p>
-        <div v-else>
-          <ListRow
-            v-for="member in expiring.slice(0, 5)"
-            :key="member.id"
-            :title="member.name"
-            :sub="renewSub(member)"
-            :chevron="false"
-          >
-            <template #lead>
-              <RouterLink :to="`/members/${member.id}`" :aria-label="`Open ${member.name}`">
-                <MemberAvatar :name="member.name" />
-              </RouterLink>
-            </template>
+        <DataTable
+          :columns="renewColumns"
+          :rows="expiring.slice(0, 5)"
+          :row-link="(member) => `/members/${member.id}`"
+          :loading="loading"
+          empty="No renewals due this week."
+          label="Renewals due"
+        >
+          <template #cell-name="{ row: member }">
+            <span class="v2-dtable-who">
+              <MemberAvatar class="v2-hide-sm" :name="member.name" :px="32" />
+              <span class="v2-dtable-who-text">
+                <b>{{ member.name }}</b>
+                <small class="v2-only-sm">{{ renewSub(member) }}</small>
+                <small class="v2-hide-sm">{{ member.member_code }}</small>
+              </span>
+            </span>
+          </template>
+          <template #cell-renew="{ row: member }">
             <RouterLink
               v-if="p.paymentsManage"
               :to="{ path: '/accounting/payments/membership', query: { member: member.id } }"
@@ -136,8 +136,8 @@
             >
               Renew
             </RouterLink>
-          </ListRow>
-        </div>
+          </template>
+        </DataTable>
       </section>
     </div>
   </div>
@@ -151,7 +151,7 @@ import { Banknote, CalendarCheck, CreditCard, DoorOpen, Receipt, ScanLine, Searc
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import LeadIcon from '../../common/components/LeadIcon.vue';
-import ListRow from '../../common/components/ListRow.vue';
+import DataTable from '../../common/components/DataTable.vue';
 import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 import StatTile from '../../common/components/StatTile.vue';
@@ -179,10 +179,24 @@ const collectedNote = computed(() => {
   if (totals.value.payment_count !== null && totals.value.payment_count !== undefined) parts.push(plural(totals.value.payment_count, 'payment'));
   return parts.join(' · ');
 });
+const renewColumns = computed(() => [
+  { key: 'name', label: 'Member' },
+  { key: 'phone_number', label: 'Phone', hide: 'md' },
+  { key: 'end_date', label: 'Ends', hide: 'sm', value: renewWhen },
+  p.value.paymentsManage && { key: 'renew', label: '', align: 'end', width: '1%' },
+].filter(Boolean));
+
 const renewalNote = computed(() => (endingToday.value ? `${endingToday.value} expire today` : 'Next 7 days'));
 
 function amount(value) {
   return new Intl.NumberFormat('en-LK', { maximumFractionDigits: 0 }).format(Number(value) || 0);
+}
+
+function renewWhen(member) {
+  const days = member.days_left;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return shortDate(member.end_date);
 }
 
 function renewSub(member) {

@@ -79,28 +79,28 @@
             </h2>
             <span class="v2-chip">{{ runs.length }}</span>
           </div>
-          <div v-if="loading" class="v2-skeleton" style="height: 140px" />
-          <p v-else-if="!runs.length" class="v2-empty">
-            No pay runs yet. Build one for last month to start.
-          </p>
-          <div v-else>
-            <button
-              v-for="run in runs"
-              :key="run.id"
-              type="button"
-              class="v2-list-item"
-              style="width: 100%; background: none; border-left: none; border-right: none; border-bottom: none; font: inherit; color: inherit; text-align: left; cursor: pointer"
-              :aria-expanded="openRunId === run.id"
-              @click="toggleRun(run.id)"
-            >
-              <span class="v2-list-main">
-                <span class="v2-list-title" style="display: block">{{ periodLabel(run) }}</span>
-                <span class="v2-list-sub" style="display: block">{{ run.items_count }} employees · {{ run.account_name || 'No account yet' }}</span>
+          <DataTable
+            :columns="runColumns"
+            :rows="runs"
+            :row-button="(run) => toggleRun(run.id)"
+            :row-expanded="(run) => openRunId === run.id"
+            :loading="loading"
+            empty="No pay runs yet. Build one for last month to start."
+            label="Pay runs"
+          >
+            <template #cell-period="{ row: run }">
+              <span class="v2-dtable-who-text">
+                <b>{{ periodLabel(run) }}</b>
+                <small class="v2-only-sm">{{ run.items_count }} employees</small>
               </span>
+            </template>
+            <template #cell-total_net="{ row: run }">
               <span class="v2-strong v2-num">{{ money(run.total_net) }}</span>
+            </template>
+            <template #cell-status="{ row: run }">
               <span class="v2-chip" :class="run.status === 'paid' ? 'ok' : 'warn'">{{ run.status === 'paid' ? 'Paid' : 'To pay' }}</span>
-            </button>
-          </div>
+            </template>
+          </DataTable>
         </section>
 
         <section v-if="openRunId" class="v2-card" aria-labelledby="run-title">
@@ -115,67 +115,39 @@
             </div>
           </div>
           <div v-if="runLoading" class="v2-skeleton" style="height: 160px" />
-          <div v-else style="overflow-x: auto">
-            <table class="w-full" style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
-              <thead>
-                <tr class="v2-stat-label" style="text-align: left">
-                  <th style="padding: 10px 8px">
-                    Employee
-                  </th>
-                  <th style="padding: 10px 8px; text-align: right">
-                    Days
-                  </th>
-                  <th style="padding: 10px 8px; text-align: right">
-                    Gross
-                  </th>
-                  <th style="padding: 10px 8px; text-align: right">
-                    Deductions
-                  </th>
-                  <th style="padding: 10px 8px; text-align: right">
-                    Net
-                  </th>
-                  <th style="padding: 10px 8px" />
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in runItems" :key="item.id" style="border-top: 1px solid var(--v2-line)">
-                  <td style="padding: 10px 8px">
-                    <RouterLink :to="`/employees/${item.employee_id}`" class="v2-strong" style="color: inherit">
-                      {{ item.employee_name }}
-                    </RouterLink>
-                    <div class="v2-sm v2-muted">
-                      {{ item.job_title || item.employee_code }}
-                    </div>
-                  </td>
-                  <td class="v2-num" style="padding: 10px 8px; text-align: right">
-                    {{ item.payable_days }}
-                  </td>
-                  <td class="v2-num" style="padding: 10px 8px; text-align: right">
-                    {{ money(item.gross_pay) }}
-                  </td>
-                  <td class="v2-num" style="padding: 10px 8px; text-align: right">
-                    {{ money(item.deductions) }}
-                  </td>
-                  <td class="v2-num v2-strong" style="padding: 10px 8px; text-align: right">
-                    {{ money(item.net_pay) }}
-                  </td>
-                  <td style="padding: 10px 8px; text-align: right; white-space: nowrap">
-                    <a :href="`/api/employees/${item.employee_id}/pay-sheets/${item.id}/pdf`" class="v2-btn sm" :aria-label="`Pay slip for ${item.employee_name}`">Slip</a>
-                    <span v-if="item.status === 'paid'" class="v2-chip ok" style="margin-left: 6px">Paid</span>
-                    <button
-                      v-else
-                      type="button"
-                      class="v2-btn sm primary"
-                      style="margin-left: 6px"
-                      :disabled="payingId === item.id"
-                      @click="markPaid(item)"
-                    >
-                      {{ payingId === item.id ? 'Paying…' : 'Mark paid' }}
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div v-else>
+            <DataTable
+              :columns="itemColumns"
+              :rows="runItems"
+              :row-link="(item) => `/employees/${item.employee_id}`"
+              empty="No one is on this pay run."
+              label="Pay run employees"
+            >
+              <template #cell-employee_name="{ row: item }">
+                <span class="v2-dtable-who-text">
+                  <b>{{ item.employee_name }}</b>
+                  <small>{{ item.job_title || item.employee_code }}</small>
+                </span>
+              </template>
+              <template #cell-net_pay="{ row: item }">
+                <span class="v2-strong">{{ money(item.net_pay) }}</span>
+              </template>
+              <template #cell-actions="{ row: item }">
+                <span class="v2-dtable-actions">
+                  <a :href="`/api/employees/${item.employee_id}/pay-sheets/${item.id}/pdf`" class="v2-btn sm" :aria-label="`Pay slip for ${item.employee_name}`">Slip</a>
+                  <span v-if="item.status === 'paid'" class="v2-chip ok">Paid</span>
+                  <button
+                    v-else
+                    type="button"
+                    class="v2-btn sm primary"
+                    :disabled="payingId === item.id"
+                    @click="markPaid(item)"
+                  >
+                    {{ payingId === item.id ? 'Paying…' : 'Mark paid' }}
+                  </button>
+                </span>
+              </template>
+            </DataTable>
             <div v-if="openRun && openRun.status !== 'paid'" class="v2-field" style="max-width: 320px; margin-top: 14px">
               <label for="pay-account">Pay from account</label>
               <select id="pay-account" v-model="payAccountId" class="v2-input">
@@ -198,6 +170,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Plus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
+import DataTable from '../../common/components/DataTable.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage, money, todayIso } from '../../common/format';
 
@@ -214,6 +187,23 @@ const form = reactive({ month: lastMonth(), company_account_id: '', notes: '' })
 const openRunId = ref(null);
 const runLoading = ref(false);
 const runItems = ref([]);
+
+const runColumns = [
+  { key: 'period', label: 'Period' },
+  { key: 'items_count', label: 'Employees', hide: 'sm', align: 'end' },
+  { key: 'account_name', label: 'Account', hide: 'md', value: (run) => run.account_name || 'No account yet' },
+  { key: 'total_net', label: 'Net', align: 'end' },
+  { key: 'status', label: 'Status' },
+];
+
+const itemColumns = [
+  { key: 'employee_name', label: 'Employee' },
+  { key: 'payable_days', label: 'Days', hide: 'sm', align: 'end' },
+  { key: 'gross_pay', label: 'Gross', hide: 'sm', align: 'end', value: (item) => money(item.gross_pay) },
+  { key: 'deductions', label: 'Deductions', hide: 'md', align: 'end', value: (item) => money(item.deductions) },
+  { key: 'net_pay', label: 'Net', align: 'end' },
+  { key: 'actions', label: '', align: 'end', width: '1%' },
+];
 const payAccountId = ref('');
 const payingId = ref(null);
 const payError = ref('');

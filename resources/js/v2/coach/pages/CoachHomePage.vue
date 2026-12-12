@@ -67,17 +67,10 @@
             </h2>
             <span class="v2-badge v2-tone-info"><i />{{ inToday.length }}</span>
           </div>
-          <div v-if="loading" class="v2-card-pad">
-            <div class="v2-skeleton" style="height: 120px" />
-          </div>
-          <p v-else-if="!inToday.length" class="v2-empty">
-            None of your members has come in yet today.
-          </p>
-          <CoachMemberRow
-            v-for="member in inToday"
-            v-else
-            :key="member.id"
-            :member="member"
+          <CoachMemberTable
+            :members="inToday"
+            :loading="loading"
+            empty="None of your members has come in yet today."
           />
         </section>
 
@@ -108,7 +101,7 @@ import MiniBars from '../../common/components/MiniBars.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 import StatTile from '../../common/components/StatTile.vue';
 import { errorMessage } from '../../common/format';
-import CoachMemberRow from '../CoachMemberRow.vue';
+import CoachMemberTable from '../CoachMemberTable.vue';
 
 const DUE_DAYS = 30;
 

@@ -59,96 +59,49 @@
         {{ loadError }}
       </p>
 
-      <!-- Table on wide screens (admin), list everywhere else -->
-      <section v-if="layout === 'table'" class="v2-card flush" aria-label="Members">
-        <div class="v2-table-wrap">
-          <table class="v2-table">
-            <thead>
-              <tr>
-                <th>Member</th>
-                <th class="v2-hide-sm">
-                  Plan
-                </th>
-                <th class="v2-hide-sm">
-                  Valid until
-                </th>
-                <th>Status</th>
-                <th class="num">
-                  Due
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="loading && !members.length">
-                <td colspan="5">
-                  <div class="v2-skeleton" style="height: 120px" />
-                </td>
-              </tr>
-              <tr v-else-if="!members.length">
-                <td colspan="5" class="v2-empty">
-                  {{ emptyText }}
-                </td>
-              </tr>
-              <tr
-                v-for="member in members"
-                :key="member.id"
-                class="is-link"
-                @click="open(member)"
-              >
-                <td>
-                  <RouterLink
-                    :to="`/members/${member.id}`"
-                    class="v2-row"
-                    style="color: inherit; text-decoration: none; flex-wrap: nowrap; gap: 10px"
-                    @click.stop
-                  >
-                    <MemberAvatar :name="member.name" :photo="member.profile_photo_url" :px="32" />
-                    <span style="min-width: 0">
-                      <b style="display: block; font-weight: 600">{{ member.name }}</b>
-                      <small class="v2-muted">{{ member.phone_number || (member.biometric_member_id && `#${member.biometric_member_id}`) || '' }}</small>
-                    </span>
-                  </RouterLink>
-                </td>
-                <td class="v2-hide-sm">
-                  {{ member.plan_name || '—' }}
-                </td>
-                <td class="v2-muted v2-hide-sm">
-                  {{ member.membership_expiry_date ? shortDate(member.membership_expiry_date) : '—' }}
-                </td>
-                <td>
-                  <span class="v2-badge" :class="`v2-tone-${status(member).tone}`"><i />{{ status(member).label }}</span>
-                </td>
-                <td class="num" :class="{ 'v2-bad': member.total_outstanding_amount > 0 }">
-                  {{ member.total_outstanding_amount > 0 ? money(member.total_outstanding_amount) : '—' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <ListPager :meta="meta" :loading="loading" @page="load" />
+      <!-- One table on every screen size: phones keep Member, Status and Due -->
+      <section class="v2-card flush" aria-label="Members">
+        <DataTable
+          :columns="columns"
+          :rows="members"
+          :row-link="(member) => `/members/${member.id}`"
+          :loading="loading"
+          :empty="emptyText"
+          label="Members"
+        >
+          <template #cell-name="{ row: member }">
+            <span class="v2-dtable-who">
+              <MemberAvatar
+                class="v2-hide-sm"
+                :name="member.name"
+                :photo="member.profile_photo_url"
+                :px="32"
+              />
+              <span class="v2-dtable-who-text">
+                <b>{{ member.name }}</b>
+                <small class="v2-only-sm">{{ rowSub(member) }}</small>
+                <small class="v2-hide-sm">{{ member.phone_number || (member.biometric_member_id && `#${member.biometric_member_id}`) || '' }}</small>
+              </span>
+            </span>
+          </template>
+          <template #cell-status="{ row: member }">
+            <span class="v2-badge" :class="`v2-tone-${status(member).tone}`"><i />{{ status(member).label }}</span>
+          </template>
+          <template #cell-due="{ row: member }">
+            <span :class="{ 'v2-bad': member.total_outstanding_amount > 0 }">
+              {{ member.total_outstanding_amount > 0 ? money(member.total_outstanding_amount) : '—' }}
+            </span>
+          </template>
+        </DataTable>
+        <ListPager
+          v-if="layout === 'table'"
+          :meta="meta"
+          :loading="loading"
+          @page="load"
+        />
       </section>
 
-      <template v-else>
-        <section class="v2-card flush" aria-label="Members">
-          <div v-if="loading && !members.length" class="v2-card-pad">
-            <div class="v2-skeleton" style="height: 180px" />
-          </div>
-          <p v-else-if="!members.length" class="v2-empty">
-            {{ emptyText }}
-          </p>
-          <ListRow
-            v-for="member in members"
-            :key="member.id"
-            :title="member.name"
-            :sub="rowSub(member)"
-            :to="`/members/${member.id}`"
-          >
-            <template #lead>
-              <MemberAvatar :name="member.name" :photo="member.profile_photo_url" />
-            </template>
-            <span class="v2-badge" :class="`v2-tone-${status(member).tone}`"><i />{{ status(member).label }}</span>
-          </ListRow>
-        </section>
+      <template v-if="layout !== 'table'">
         <p v-if="meta" class="v2-sm v2-muted" style="text-align: center; margin: 0">
           Showing {{ members.length }} of {{ meta.total }}
         </p>
@@ -174,7 +127,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { Plus, ScanLine, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
-import ListRow from '../components/ListRow.vue';
+import DataTable from '../components/DataTable.vue';
 import MemberAvatar from '../components/MemberAvatar.vue';
 import PageHeader from '../components/PageHeader.vue';
 import ListPager from '../components/ListPager.vue';
@@ -206,6 +159,14 @@ const loading = ref(false);
 const loadError = ref('');
 let searchTimer = null;
 let seq = 0;
+
+const columns = [
+  { key: 'name', label: 'Member' },
+  { key: 'plan_name', label: 'Plan', hide: 'sm' },
+  { key: 'membership_expiry_date', label: 'Valid until', hide: 'sm', class: 'v2-muted', value: (member) => (member.membership_expiry_date ? shortDate(member.membership_expiry_date) : '') },
+  { key: 'status', label: 'Status' },
+  { key: 'due', label: 'Due', align: 'end' },
+];
 
 const subtitle = computed(() => (meta.value ? plural(meta.value.total, 'member') : ''));
 const emptyText = computed(() => (query.value.trim() ? `No members match “${query.value.trim()}”.` : 'No members in this list.'));
@@ -257,10 +218,6 @@ function setFilter(key) {
   activeFilter.value = key;
   syncQuery();
   load();
-}
-
-function open(member) {
-  router.push(`/members/${member.id}`);
 }
 
 function status(member) {

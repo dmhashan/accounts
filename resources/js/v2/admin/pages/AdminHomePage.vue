@@ -138,25 +138,27 @@
               See all
             </RouterLink>
           </div>
-          <div v-if="paymentsLoading" class="v2-card-pad">
-            <div class="v2-skeleton" style="height: 120px" />
-          </div>
-          <p v-else-if="!payments.length" class="v2-empty">
-            No payments yet.
-          </p>
-          <ListRow
-            v-for="item in payments"
-            v-else
-            :key="item.id"
-            :title="item.member_name || 'Payment'"
-            :sub="[item.payment_plan_name || (item.is_membership ? 'Membership' : 'Payment'), item.payment_method_name, shortDate(item.payment_date)].filter(Boolean).join(' · ')"
-            :to="`/accounting/payments/${item.id}`"
+          <DataTable
+            :columns="paymentColumns"
+            :rows="payments"
+            :row-link="(item) => `/accounting/payments/${item.id}`"
+            :loading="paymentsLoading"
+            empty="No payments yet."
+            label="Latest payments"
           >
-            <template #lead>
-              <MemberAvatar :name="item.member_name || '?'" />
+            <template #cell-member_name="{ row: item }">
+              <span class="v2-dtable-who">
+                <MemberAvatar class="v2-hide-sm" :name="item.member_name || '?'" :px="32" />
+                <span class="v2-dtable-who-text">
+                  <b>{{ item.member_name || 'Payment' }}</b>
+                  <small class="v2-only-sm">{{ paymentSub(item) }}</small>
+                </span>
+              </span>
             </template>
-            <span class="v2-strong v2-num">{{ money(item.amount) }}</span>
-          </ListRow>
+            <template #cell-amount="{ row: item }">
+              <span class="v2-strong v2-num">{{ money(item.amount) }}</span>
+            </template>
+          </DataTable>
         </section>
 
         <section v-if="p.dashboard" class="v2-card" aria-labelledby="assistant-title">
@@ -197,7 +199,7 @@ import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import BarChart from '../../common/components/BarChart.vue';
 import LeadIcon from '../../common/components/LeadIcon.vue';
-import ListRow from '../../common/components/ListRow.vue';
+import DataTable from '../../common/components/DataTable.vue';
 import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 import StatTile from '../../common/components/StatTile.vue';
@@ -212,6 +214,21 @@ const loadError = ref('');
 const data = ref(null);
 const payments = ref([]);
 const paymentsLoading = ref(true);
+
+function planText(item) {
+  return item.payment_plan_name || (item.is_membership ? 'Membership' : 'Payment');
+}
+
+function paymentSub(item) {
+  return [planText(item), item.payment_method_name, shortDate(item.payment_date)].filter(Boolean).join(' · ');
+}
+
+const paymentColumns = [
+  { key: 'member_name', label: 'Member' },
+  { key: 'plan', label: 'For', hide: 'md', value: planText },
+  { key: 'payment_date', label: 'Date', hide: 'sm', class: 'v2-muted', value: (item) => shortDate(item.payment_date) },
+  { key: 'amount', label: 'Amount', align: 'end' },
+];
 const dueCount = ref(0);
 
 const hints = ['Who has not paid?', 'Best selling product', 'Visits this week'];
