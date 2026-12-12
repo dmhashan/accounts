@@ -38,10 +38,9 @@
       </label>
 
       <div
-        class="v2-row"
+        class="v2-chips"
         role="group"
         aria-label="Filter members"
-        style="gap: 8px"
       >
         <button
           v-for="filter in visibleFilters"
@@ -67,8 +66,12 @@
             <thead>
               <tr>
                 <th>Member</th>
-                <th>Plan</th>
-                <th>Valid until</th>
+                <th class="v2-hide-sm">
+                  Plan
+                </th>
+                <th class="v2-hide-sm">
+                  Valid until
+                </th>
                 <th>Status</th>
                 <th class="num">
                   Due
@@ -106,8 +109,10 @@
                     </span>
                   </RouterLink>
                 </td>
-                <td>{{ member.plan_name || '—' }}</td>
-                <td class="v2-muted">
+                <td class="v2-hide-sm">
+                  {{ member.plan_name || '—' }}
+                </td>
+                <td class="v2-muted v2-hide-sm">
                   {{ member.membership_expiry_date ? shortDate(member.membership_expiry_date) : '—' }}
                 </td>
                 <td>

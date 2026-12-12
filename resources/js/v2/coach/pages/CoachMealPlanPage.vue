@@ -132,7 +132,7 @@
             <span class="v2-sm v2-muted">{{ form.meals.length }} meals · {{ mealsCalories.toLocaleString() }} kcal</span>
           </div>
           <div v-for="(meal, i) in form.meals" :key="i" style="display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--v2-line)">
-            <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 90px 44px; gap: 8px; align-items: end">
+            <div class="v2-meal-row">
               <div class="v2-field">
                 <label :for="`meal-time-${i}`">Time</label><input
                   :id="`meal-time-${i}`"

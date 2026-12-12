@@ -82,9 +82,15 @@
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Role</th>
-                <th>Phone</th>
-                <th>Joined</th>
+                <th class="v2-hide-sm">
+                  Role
+                </th>
+                <th class="v2-hide-md">
+                  Phone
+                </th>
+                <th class="v2-hide-sm">
+                  Joined
+                </th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -115,9 +121,15 @@
                     </span>
                   </RouterLink>
                 </td>
-                <td>{{ [row.job_title, row.department].filter(Boolean).join(' · ') || '—' }}</td>
-                <td>{{ row.phone || '—' }}</td>
-                <td>{{ row.joined_date ? shortDate(row.joined_date) : '—' }}</td>
+                <td class="v2-hide-sm">
+                  {{ [row.job_title, row.department].filter(Boolean).join(' · ') || '—' }}
+                </td>
+                <td class="v2-hide-md">
+                  {{ row.phone || '—' }}
+                </td>
+                <td class="v2-hide-sm">
+                  {{ row.joined_date ? shortDate(row.joined_date) : '—' }}
+                </td>
                 <td>
                   <span class="v2-badge" :class="row.status === 'active' ? 'v2-tone-ok' : 'v2-tone-nu'"><i />{{ row.status_label || row.status }}</span>
                 </td>
