@@ -511,3 +511,400 @@ textarea.v2-input { padding: 10px 12px; min-height: 88px; resize: vertical; }
 .v2-menu { position: absolute; right: 0; top: 48px; z-index: 30; min-width: 180px; padding: 4px 0; box-shadow: var(--v2-shadow-pop); }
 .v2-menu .v2-list-item { width: 100%; border: none; background: none; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
 .v2-row-btn { width: 100%; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+
+/* ── Old screens inside the v2 apps ───────────────────────────────────────────
+ * Forms, settings, reports and other pages copied from the current app still
+ * use its classes (app-*, Tailwind primary-* and secondary-*). This section
+ * restyles them to the v2 look. It is scoped to the staff, admin and coach v2
+ * apps (html[data-v2] that is not the member app), and this file only loads on
+ * /v2 pages, so the current app (/#/), /staff, /admin, /coach and the member
+ * app keep their look. Unlayered rules here win over the @layer rules in
+ * management.css, so no old file needs to change.
+ */
+
+/* 1. Tokens: the old colour and surface variables now point at v2 tokens. */
+html[data-v2]:not([data-role-app='member']) {
+    --font-sans: var(--v2-font);
+    --shell-bg: var(--v2-page);
+    --shell-bg-accent: var(--v2-subtle);
+    --surface-card: var(--v2-card);
+    --surface-elevated: var(--v2-card);
+    --surface-glass: var(--v2-card);
+    --surface-border: var(--v2-line);
+    --surface-muted: var(--v2-subtle);
+    --surface-highlight: transparent;
+    --surface-shadow: var(--v2-shadow);
+    --control-bg: var(--v2-card);
+    --control-border: var(--v2-input-line);
+    --control-hover-border: var(--v2-caption);
+    --control-placeholder: var(--v2-caption);
+    --control-disabled-bg: var(--v2-subtle);
+    --sidebar-bg: var(--v2-card);
+    --sidebar-border: var(--v2-line);
+    --sidebar-hover: var(--v2-subtle);
+    --text-strong: var(--v2-text);
+    --text-muted: var(--v2-muted);
+    --ring-color: var(--v2-ring);
+
+    /* Grey utilities (secondary-*) follow the v2 slate greys, light and dark. */
+    --color-secondary: #64748b;
+    --color-secondary-50: #f8fafc;
+    --color-secondary-100: #f1f5f9;
+    --color-secondary-200: #e2e8f0;
+    --color-secondary-300: #cbd5e1;
+    --color-secondary-400: #94a3b8;
+    --color-secondary-500: #64748b;
+    --color-secondary-600: #475569;
+    --color-secondary-700: #334155;
+    --color-secondary-800: #1e293b;
+    --color-secondary-900: #0f172a;
+    --color-secondary-950: #020617;
+
+    /* Brand utilities (primary-*) follow the app accent; 600 is the accent
+       itself and 700 its hover, so old buttons match v2 buttons. */
+    --color-primary: #b91c1c;
+    --color-primary-50: #fef2f2;
+    --color-primary-100: #fee2e2;
+    --color-primary-200: #fecaca;
+    --color-primary-300: #fca5a5;
+    --color-primary-400: #ef4444;
+    --color-primary-500: #dc2626;
+    --color-primary-600: #b91c1c;
+    --color-primary-700: #991b1b;
+    --color-primary-800: #7f1d1d;
+    --color-primary-900: #7f1d1d;
+    --color-primary-950: #450a0a;
+}
+
+html[data-v2][data-role-app='admin'] {
+    --color-primary: #4338ca;
+    --color-primary-50: #eef2ff;
+    --color-primary-100: #e0e7ff;
+    --color-primary-200: #c7d2fe;
+    --color-primary-300: #a5b4fc;
+    --color-primary-400: #6366f1;
+    --color-primary-500: #4f46e5;
+    --color-primary-600: #4338ca;
+    --color-primary-700: #3730a3;
+    --color-primary-800: #312e81;
+    --color-primary-900: #312e81;
+    --color-primary-950: #1e1b4b;
+}
+
+html[data-v2][data-role-app='coach'] {
+    --color-primary: #047857;
+    --color-primary-50: #ecfdf5;
+    --color-primary-100: #d1fae5;
+    --color-primary-200: #a7f3d0;
+    --color-primary-300: #6ee7b7;
+    --color-primary-400: #10b981;
+    --color-primary-500: #059669;
+    --color-primary-600: #047857;
+    --color-primary-700: #065f46;
+    --color-primary-800: #064e3b;
+    --color-primary-900: #064e3b;
+    --color-primary-950: #022c22;
+}
+
+html.dark[data-v2]:not([data-role-app='member']) {
+    --color-background-dark: var(--v2-page);
+    --color-background-dark-900: var(--v2-page);
+    --color-background-dark-950: var(--v2-page);
+}
+
+/* 2. Page frame: same width and padding as v2 pages. */
+html[data-v2]:not([data-role-app='member']) .v2-legacy .app-main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-top: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    font-family: var(--v2-font);
+}
+
+/* Page header: a plain page head, not a card, with the v2 title. */
+html[data-v2]:not([data-role-app='member']) .app-page-header-compact {
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: 16px;
+}
+html[data-v2]:not([data-role-app='member']) .app-page-header-compact h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+html[data-v2]:not([data-role-app='member']) .app-page-header-compact > div > div:first-child > button {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--v2-radius) !important;
+    border-color: var(--v2-line) !important;
+}
+html[data-v2]:not([data-role-app='member']) .app-gradient-title {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--v2-text);
+    -webkit-text-fill-color: currentColor;
+}
+
+/* Cards */
+html[data-v2]:not([data-role-app='member']) :is(.app-surface, .app-kpi-card) {
+    background: var(--v2-card);
+    border-color: var(--v2-line);
+    box-shadow: var(--v2-shadow);
+}
+html[data-v2]:not([data-role-app='member']) .app-surface-soft {
+    background: var(--v2-subtle);
+    border-color: var(--v2-line);
+    box-shadow: none;
+}
+html[data-v2]:not([data-role-app='member']) .app-kpi-card {
+    border-radius: var(--v2-radius-card);
+    padding: 16px;
+}
+html[data-v2]:not([data-role-app='member']) .app-kpi-card:hover {
+    border-color: var(--v2-input-line);
+    box-shadow: var(--v2-shadow);
+}
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) .rounded-2xl {
+    border-radius: var(--v2-radius-card);
+}
+/* Old cards carried large soft shadows; v2 cards are flat. Menus, pop-ups
+   and anything floating keep theirs. */
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl):not(.absolute):not(.fixed):not([role='menu']):not([role='dialog']):not([role='listbox']) {
+    box-shadow: var(--v2-shadow);
+}
+
+/* Coloured gradient blocks and buttons become the flat app accent. */
+html[data-v2]:not([data-role-app='member']) [class*='from-primary-'] {
+    background-image: none;
+    background-color: var(--v2-accent);
+}
+
+/* 3. Buttons: v2 radius and a 44px touch height for text buttons. Buttons with
+   a fixed height (icon buttons, table actions) keep it. */
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) :is(button, a):is(.bg-primary-500, .bg-primary-600, .bg-primary-700, [class*='from-primary-'], .border-secondary-300, .border-secondary-200):is(.px-3, .px-4, .px-5, .px-6):not([class*=' h-']):not([class^='h-']) {
+    min-height: 44px;
+    border-radius: var(--v2-radius);
+}
+html[data-v2]:not([data-role-app='member']) :is(.app-icon-button, .app-icon-text-button) {
+    height: 40px;
+    border-radius: var(--v2-radius);
+    border-color: var(--v2-input-line);
+    color: var(--v2-muted);
+}
+html[data-v2]:not([data-role-app='member']) .app-icon-button { width: 40px; }
+html[data-v2]:not([data-role-app='member']) .app-icon-text-button { padding: 0 12px; font-size: 13px; color: var(--v2-text); }
+html[data-v2]:not([data-role-app='member']) :is(.app-icon-button, .app-icon-text-button):hover { background: var(--v2-subtle); }
+
+/* 4. Fields: 44px, v2 border, radius and focus ring. */
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel, .app-sheet) :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], [type='submit'], [type='button']), select, textarea):not(.border-0):not(.border-none):not(.v2-input) {
+    min-height: 44px;
+    border-radius: var(--v2-radius);
+    border-color: var(--v2-input-line);
+}
+html[data-v2]:not([data-role-app='member']) .app-form-control:not([type='checkbox'], [type='radio']) {
+    min-height: 44px;
+    border-radius: var(--v2-radius);
+    border-color: var(--v2-input-line);
+    background: var(--v2-card);
+    color: var(--v2-text);
+}
+html[data-v2]:not([data-role-app='member']) :is(.app-form-control, .v2-legacy input, .v2-legacy select, .v2-legacy textarea, .app-drawer-panel input, .app-drawer-panel select, .app-drawer-panel textarea):focus-visible {
+    outline: none;
+    border-color: var(--v2-accent);
+    box-shadow: 0 0 0 3px var(--v2-ring);
+}
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: var(--v2-accent);
+}
+/* Phones zoom into fields under 16px; keep them at 16px there. */
+@media (max-width: 699px) {
+    html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel, .app-sheet) :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), select, textarea) {
+        font-size: 16px;
+    }
+    html[data-v2]:not([data-role-app='member']) :is(.app-icon-button, .app-icon-text-button) { height: 44px; }
+    html[data-v2]:not([data-role-app='member']) .app-icon-button { width: 44px; }
+}
+
+/* 5. Tabs: the v2 segmented control. Scrolls sideways on narrow screens. */
+html[data-v2]:not([data-role-app='member']) .app-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: none;
+    border-radius: 12px;
+    background: var(--v2-subtle);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+html[data-v2]:not([data-role-app='member']) .app-tabs::-webkit-scrollbar { display: none; }
+html[data-v2]:not([data-role-app='member']) .app-tab-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--v2-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+html[data-v2]:not([data-role-app='member']) .app-tab-btn:hover:not(.app-tab-btn-active) {
+    background: none;
+    color: var(--v2-text);
+}
+html[data-v2]:not([data-role-app='member']) .app-tab-btn-active {
+    background: var(--v2-card);
+    color: var(--v2-text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* 6. Badges and alerts in v2 tones. */
+html[data-v2]:not([data-role-app='member']) .app-badge {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--v2-subtle);
+    color: var(--v2-muted);
+}
+html[data-v2]:not([data-role-app='member']) .app-badge-green { background: var(--v2-ok-bg); color: var(--v2-ok); }
+html[data-v2]:not([data-role-app='member']) .app-badge-red { background: var(--v2-bad-bg); color: var(--v2-bad); }
+html[data-v2]:not([data-role-app='member']) :is(.app-badge-amber, .app-badge-orange) { background: var(--v2-warn-bg); color: var(--v2-warn); }
+html[data-v2]:not([data-role-app='member']) :is(.app-badge-blue, .app-badge-indigo) { background: var(--v2-info-bg); color: var(--v2-info); }
+html[data-v2]:not([data-role-app='member']) .app-badge-purple { background: var(--v2-new-bg); color: var(--v2-new); }
+html[data-v2]:not([data-role-app='member']) .app-badge-primary { background: var(--v2-accent-soft); color: var(--v2-accent-softfg); }
+html[data-v2]:not([data-role-app='member']) .app-badge-secondary { background: var(--v2-subtle); color: var(--v2-muted); }
+
+html[data-v2]:not([data-role-app='member']) .app-alert {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: var(--v2-info-bg);
+    color: var(--v2-info);
+}
+html[data-v2]:not([data-role-app='member']) .app-alert-error { background: var(--v2-bad-bg); color: var(--v2-bad); }
+html[data-v2]:not([data-role-app='member']) .app-alert-success { background: var(--v2-ok-bg); color: var(--v2-ok); }
+
+/* 7. Tables: 11px uppercase heads and 12px 16px cells, as v2 tables. */
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) thead th,
+html[data-v2]:not([data-role-app='member']) .app-table-th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--v2-caption);
+    white-space: nowrap;
+}
+html[data-v2]:not([data-role-app='member']) .app-table-th { padding: 10px 16px; background: var(--v2-page); }
+html[data-v2]:not([data-role-app='member']) .app-table-td { padding: 12px 16px; font-size: 14px; color: var(--v2-text); }
+html[data-v2]:not([data-role-app='member']) .app-table-row { border-bottom-color: var(--v2-line); }
+html[data-v2]:not([data-role-app='member']) .app-table-row:hover { background: var(--v2-page); }
+html[data-v2]:not([data-role-app='member']) .app-table-head-sticky {
+    background: var(--v2-page) !important;
+    border-bottom-color: var(--v2-line) !important;
+    box-shadow: none;
+    backdrop-filter: none;
+    animation: none;
+    border-radius: 0;
+}
+html[data-v2]:not([data-role-app='member']) .app-table-action-primary { color: var(--v2-accent); }
+html[data-v2]:not([data-role-app='member']) .app-page-pagination { border-top-color: var(--v2-line); }
+/* Wide old tables scroll sideways instead of pushing the page wider. */
+html[data-v2]:not([data-role-app='member']) :is(.v2-legacy, .app-drawer-panel) :is(.app-surface, .rounded-xl, .rounded-2xl):has(> table) {
+    overflow-x: auto;
+}
+
+/* 8. Empty states, section labels and loading blocks. */
+html[data-v2]:not([data-role-app='member']) .app-empty-state-icon { border-radius: 12px; background: var(--v2-subtle); color: var(--v2-caption); }
+html[data-v2]:not([data-role-app='member']) .app-empty-state-title { font-size: 15px; color: var(--v2-text); }
+html[data-v2]:not([data-role-app='member']) .app-empty-state-desc { font-size: 13px; color: var(--v2-caption); }
+html[data-v2]:not([data-role-app='member']) .app-section-label { color: var(--v2-caption); letter-spacing: 0.06em; }
+
+/* 9. Drawers and confirm boxes opened from v2 screens. */
+html[data-v2]:not([data-role-app='member']) .app-drawer-panel {
+    background: var(--v2-page);
+    color: var(--v2-text);
+    font-family: var(--v2-font);
+}
+html[data-v2]:not([data-role-app='member']) .app-sheet {
+    background: var(--v2-card);
+    border-color: var(--v2-line);
+    color: var(--v2-text);
+    font-family: var(--v2-font);
+}
+@media (min-width: 640px) {
+    html[data-v2]:not([data-role-app='member']) .app-sheet { border-radius: 20px; }
+}
+
+@media (min-width: 700px) {
+    html[data-v2]:not([data-role-app='member']) .v2-legacy .app-main {
+        padding-top: 20px;
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+    html[data-v2]:not([data-role-app='member']) .app-page-header-compact h2 { font-size: 24px; }
+}
+
+/* ── Screen sizes ─────────────────────────────────────────────────────────────
+ * Phones under 700px: tab bar, one column. Tablets 700 to 1023px: icon rail,
+ * two columns. Desktops from 1024px: labelled side menu, wider grids.
+ */
+
+/* Stat values shrink on phones so long amounts fit two to a row. */
+.v2-stat-value { font-size: clamp(20px, 1.6vw + 14px, 26px); overflow-wrap: anywhere; }
+.v2-stat { min-width: 0; }
+.v2-kv dd { min-width: 0; overflow-wrap: anywhere; }
+.v2-list-end { max-width: 45%; }
+.v2-sheet { max-height: 88dvh; }
+
+/* Keep the last row clear of the round + button on screens that have it. */
+.v2-shell:has(.v2-fab) .v2-scroll { padding-bottom: calc(var(--v2-tabbar) + 96px + var(--v2-safe-bottom)); }
+.v2-shell:has(.v2-fab) .v2-legacy .app-main { padding-bottom: calc(var(--v2-tabbar) + 88px + var(--v2-safe-bottom)); }
+
+/* Tablets: four stats in a row only once there is room for them. */
+@media (min-width: 700px) and (max-width: 899px) {
+    .v2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) {
+    .v2-shell:has(.v2-fab) .v2-scroll { padding-bottom: 96px; }
+    .v2-shell:has(.v2-fab) .v2-legacy .app-main { padding-bottom: 96px; }
+}
+
+/* Phones: three-across rows of stat tiles stack; small figures stay three across. */
+@media (max-width: 699px) {
+    .v2-grid-3:has(> .v2-stat), .v2-grid-3:has(> .v2-card) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .v2-ptop-actions { gap: 4px; }
+    .v2-table th, .v2-table td { padding-left: 12px; padding-right: 12px; }
+    .v2-pager { flex-wrap: wrap; }
+}
+
+/* Very narrow phones (320 to 359px) */
+@media (max-width: 359px) {
+    .v2-action-grid { grid-template-columns: minmax(0, 1fr); }
+    .v2-tab { font-size: 10.5px; }
+    .v2-tab-pill { width: 48px; }
+    .v2-page, .v2-body { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Table columns that step aside on smaller screens: v2-hide-sm under 700px,
+   v2-hide-md under 1024px. The row still opens the full record. */
+.v2-chips > .v2-chip-btn { flex-shrink: 0; }
+@media (max-width: 699px) { .v2-hide-sm { display: none; } }
+@media (max-width: 1023px) { .v2-hide-md { display: none; } }
+
+/* Coach meal plan: one meal per row. On phones the meal name takes the top
+   line, and time, kcal and remove sit under it. */
+.v2-meal-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 90px 44px; gap: 8px; align-items: end; }
+@media (max-width: 699px) {
+    .v2-meal-row { grid-template-columns: minmax(0, 1fr) 90px 44px; }
+    .v2-meal-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+}
