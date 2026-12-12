@@ -1,6 +1,11 @@
 <template>
   <span class="v2-avatar" :class="size">
-    <img v-if="photo" :src="photo" alt="" loading="lazy">
+    <img
+      v-if="photo"
+      :src="photo"
+      alt=""
+      loading="lazy"
+    />
     <span v-else>{{ initials(name) }}</span>
   </span>
 </template>

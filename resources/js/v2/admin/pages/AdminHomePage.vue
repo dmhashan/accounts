@@ -55,7 +55,12 @@
         </template>
       </div>
 
-      <RouterLink v-if="p.dashboard" to="/chatbot" class="v2-banner" style="text-decoration: none">
+      <RouterLink
+        v-if="p.dashboard"
+        to="/chatbot"
+        class="v2-banner"
+        style="text-decoration: none"
+      >
         <Sparkles :size="20" aria-hidden="true" />
         <span class="v2-banner-main">
           <span class="v2-banner-title" style="display: block">Ask the assistant</span>

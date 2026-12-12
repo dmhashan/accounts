@@ -14,7 +14,12 @@
         <h2 id="v2-quick-title" class="v2-sheet-title">
           Quick actions
         </h2>
-        <button type="button" class="v2-icon-btn" aria-label="Close" @click="$emit('close')">
+        <button
+          type="button"
+          class="v2-icon-btn"
+          aria-label="Close"
+          @click="$emit('close')"
+        >
           <X :size="20" />
         </button>
       </div>
@@ -53,10 +58,20 @@
             </div>
           </div>
           <div class="v2-row" style="margin-top: 10px">
-            <button type="button" class="v2-btn" :disabled="doorBusy" @click="confirmKeepOpen = false">
+            <button
+              type="button"
+              class="v2-btn"
+              :disabled="doorBusy"
+              @click="confirmKeepOpen = false"
+            >
               Cancel
             </button>
-            <button type="button" class="v2-btn primary" :disabled="doorBusy" @click="keepUnlocked">
+            <button
+              type="button"
+              class="v2-btn primary"
+              :disabled="doorBusy"
+              @click="keepUnlocked"
+            >
               {{ doorBusy ? 'Unlocking…' : 'Keep door unlocked' }}
             </button>
           </div>
@@ -68,17 +83,32 @@
               The door is being kept unlocked.
             </div>
           </div>
-          <button type="button" class="v2-action" :disabled="doorBusy" @click="resetDoor">
+          <button
+            type="button"
+            class="v2-action"
+            :disabled="doorBusy"
+            @click="resetDoor"
+          >
             <span class="v2-action-icon warn"><RotateCcw :size="20" aria-hidden="true" /></span>
             Reset to usual access
           </button>
         </div>
         <div v-else class="v2-action-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
-          <button type="button" class="v2-action" :disabled="doorBusy" @click="unlockOnce">
+          <button
+            type="button"
+            class="v2-action"
+            :disabled="doorBusy"
+            @click="unlockOnce"
+          >
             <span class="v2-action-icon ok"><LockOpen :size="20" aria-hidden="true" /></span>
             Unlock once
           </button>
-          <button type="button" class="v2-action" :disabled="doorBusy" @click="confirmKeepOpen = true">
+          <button
+            type="button"
+            class="v2-action"
+            :disabled="doorBusy"
+            @click="confirmKeepOpen = true"
+          >
             <span class="v2-action-icon bad"><TriangleAlert :size="20" aria-hidden="true" /></span>
             Keep unlocked
           </button>
@@ -95,7 +125,13 @@
         </button>
       </template>
 
-      <p v-if="feedback" class="v2-sm" :class="feedbackBad ? 'v2-bad' : 'v2-ok'" role="status" style="margin-top: 12px">
+      <p
+        v-if="feedback"
+        class="v2-sm"
+        :class="feedbackBad ? 'v2-bad' : 'v2-ok'"
+        role="status"
+        style="margin-top: 12px"
+      >
         {{ feedback }}
       </p>
     </section>

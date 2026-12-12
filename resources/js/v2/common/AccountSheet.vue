@@ -22,7 +22,12 @@
             </p>
           </div>
         </div>
-        <button type="button" class="v2-icon-btn" aria-label="Close" @click="$emit('close')">
+        <button
+          type="button"
+          class="v2-icon-btn"
+          aria-label="Close"
+          @click="$emit('close')"
+        >
           <X :size="20" />
         </button>
       </div>
@@ -67,7 +72,7 @@
       </div>
       <div class="v2-app-link" style="cursor: default">
         <Moon :size="20" aria-hidden="true" />
-        <span class="v2-list-main v2-strong" id="v2-dark-label">Dark mode</span>
+        <span id="v2-dark-label" class="v2-list-main v2-strong">Dark mode</span>
         <button
           type="button"
           class="v2-switch"
@@ -78,7 +83,12 @@
           @click="toggleTheme"
         />
       </div>
-      <button type="button" class="v2-app-link" :disabled="signingOut" @click="signOut">
+      <button
+        type="button"
+        class="v2-app-link"
+        :disabled="signingOut"
+        @click="signOut"
+      >
         <LogOut :size="20" aria-hidden="true" />
         <span class="v2-strong">{{ signingOut ? 'Signing out…' : 'Sign out' }}</span>
       </button>

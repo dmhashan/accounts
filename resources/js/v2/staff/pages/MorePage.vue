@@ -8,7 +8,12 @@
           {{ group.label }}
         </div>
         <div class="v2-tiles">
-          <RouterLink v-for="item in group.items" :key="item.to" :to="item.to" class="v2-tile">
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.to"
+            :to="item.to"
+            class="v2-tile"
+          >
             <span class="v2-action-icon" :class="item.tone"><component :is="item.icon" :size="20" aria-hidden="true" /></span>
             <span>
               <span class="v2-tile-title" style="display: block">{{ item.label }}</span>

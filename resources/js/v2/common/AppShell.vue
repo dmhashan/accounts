@@ -4,7 +4,7 @@
     <nav class="v2-side" :aria-label="`${roleApp.name} menu`">
       <RouterLink to="/" class="v2-brand" :aria-label="`${roleApp.name} home`">
         <span class="v2-brand-mark">
-          <img v-if="logoUrl" :src="logoUrl" alt="">
+          <img v-if="logoUrl" :src="logoUrl" alt="" />
           <span v-else>{{ tenantInitial }}</span>
         </span>
         <span class="v2-brand-text">

@@ -1,5 +1,10 @@
 <template>
-  <component :is="to ? 'RouterLink' : 'div'" :to="to || undefined" class="v2-card v2-stat" :style="to ? 'text-decoration: none; color: inherit' : ''">
+  <component
+    :is="to ? 'RouterLink' : 'div'"
+    :to="to || undefined"
+    class="v2-card v2-stat"
+    :style="to ? 'text-decoration: none; color: inherit' : ''"
+  >
     <span v-if="icon" class="v2-stat-icon" :class="tone"><component :is="icon" :size="18" aria-hidden="true" /></span>
     <span class="v2-stat-label">{{ label }}</span>
     <span v-if="loading" class="v2-skeleton" style="height: 30px; width: 70%" />

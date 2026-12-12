@@ -16,7 +16,7 @@
         placeholder="Name, phone or member ID"
         autocomplete="off"
         @input="onSearchInput"
-      >
+      />
     </label>
 
     <div class="v2-chips" role="group" aria-label="Filter members">
@@ -65,9 +65,19 @@
                 {{ emptyText }}
               </td>
             </tr>
-            <tr v-for="member in members" :key="member.id" class="is-link" @click="open(member)">
+            <tr
+              v-for="member in members"
+              :key="member.id"
+              class="is-link"
+              @click="open(member)"
+            >
               <td>
-                <RouterLink :to="`/members/${member.id}`" class="v2-row" style="color: inherit; text-decoration: none; flex-wrap: nowrap" @click.stop>
+                <RouterLink
+                  :to="`/members/${member.id}`"
+                  class="v2-row"
+                  style="color: inherit; text-decoration: none; flex-wrap: nowrap"
+                  @click.stop
+                >
                   <MemberAvatar :name="member.name" :photo="member.profile_photo_url" size="sm" />
                   <span class="v2-strong">{{ member.name }}</span>
                   <span v-if="member.is_temp" class="v2-badge new">Temp</span>
@@ -93,7 +103,7 @@
           </tbody>
         </table>
       </div>
-      <Pager :meta="meta" :loading="loading" @page="load" />
+      <ListPager :meta="meta" :loading="loading" @page="load" />
     </section>
 
     <section v-else class="v2-card flush" aria-label="Members">
@@ -122,7 +132,12 @@
         </span>
       </RouterLink>
       <div v-if="meta && meta.current_page < meta.last_page" style="padding: 12px 16px">
-        <button type="button" class="v2-btn block" :disabled="loading" @click="loadMore">
+        <button
+          type="button"
+          class="v2-btn block"
+          :disabled="loading"
+          @click="loadMore"
+        >
           {{ loading ? 'Loading…' : `Show more (${meta.total - members.length} left)` }}
         </button>
       </div>
@@ -140,7 +155,7 @@ import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import MemberAvatar from '../components/MemberAvatar.vue';
 import PageHeader from '../components/PageHeader.vue';
-import Pager from '../components/Pager.vue';
+import ListPager from '../components/ListPager.vue';
 import { errorMessage, expiryLabel, expiryTone, money, plural } from '../format';
 import { filtersFor } from '../members';
 

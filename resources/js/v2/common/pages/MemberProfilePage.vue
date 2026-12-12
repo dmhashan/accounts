@@ -39,11 +39,22 @@
           <RouterLink v-if="permissions.edit" :to="`/members/${member.id}/edit`" class="v2-btn">
             <Pencil :size="18" aria-hidden="true" /> Edit
           </RouterLink>
-          <button v-if="permissions.edit" type="button" class="v2-btn ghost" :disabled="statusBusy" @click="toggleStatus">
+          <button
+            v-if="permissions.edit"
+            type="button"
+            class="v2-btn ghost"
+            :disabled="statusBusy"
+            @click="toggleStatus"
+          >
             {{ member.is_active ? 'Mark inactive' : 'Mark active' }}
           </button>
         </div>
-        <p v-if="actionMessage" class="v2-sm v2-ok" role="status" style="margin-top: 10px">
+        <p
+          v-if="actionMessage"
+          class="v2-sm v2-ok"
+          role="status"
+          style="margin-top: 10px"
+        >
           {{ actionMessage }}
         </p>
       </section>
@@ -118,7 +129,12 @@
       <!-- The other tabs reuse the current app's member tab parts as they are -->
       <section v-else class="v2-card">
         <MemberPaymentsTab v-if="activeTab === 'payments'" ref="paymentsTabRef" :member-id="member.id" />
-        <MemberAttendanceTab v-if="activeTab === 'attendance'" ref="attendanceTabRef" :member-id="member.id" :joined-date="member.joined_date" />
+        <MemberAttendanceTab
+          v-if="activeTab === 'attendance'"
+          ref="attendanceTabRef"
+          :member-id="member.id"
+          :joined-date="member.joined_date"
+        />
         <MemberWalletTab
           v-if="activeTab === 'wallet'"
           ref="walletTabRef"
@@ -129,8 +145,19 @@
         />
         <MemberSalesTab v-if="activeTab === 'sales'" ref="salesTabRef" :member-id="member.id" />
         <MemberWorkoutsTab v-if="activeTab === 'workouts'" ref="workoutsTabRef" :member-id="member.id" />
-        <MemberBodyMeasurementsTab v-if="activeTab === 'measurements'" ref="measurementsTabRef" :member-id="member.id" :can-manage="permissions.edit" />
-        <MemberDocumentsTab v-if="activeTab === 'documents'" ref="documentsTabRef" :member-id="member.id" :member="member" :can-manage="permissions.edit" />
+        <MemberBodyMeasurementsTab
+          v-if="activeTab === 'measurements'"
+          ref="measurementsTabRef"
+          :member-id="member.id"
+          :can-manage="permissions.edit"
+        />
+        <MemberDocumentsTab
+          v-if="activeTab === 'documents'"
+          ref="documentsTabRef"
+          :member-id="member.id"
+          :member="member"
+          :can-manage="permissions.edit"
+        />
         <MemberBiometricTab
           v-if="activeTab === 'biometric'"
           :member-id="member.id"
@@ -167,6 +194,11 @@ import { useAppContext } from '../../../spa/composables/useAppContext';
 import MemberAvatar from '../components/MemberAvatar.vue';
 import { errorMessage, expiryLabel, expiryTone, money } from '../format';
 
+const props = defineProps({
+  // Which tabs this app shows; the front desk keeps the five it uses most.
+  tabs: { type: Array, default: () => ['overview', 'payments', 'attendance', 'wallet', 'sales', 'workouts', 'measurements', 'documents', 'biometric'] },
+});
+
 const ALL_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'payments', label: 'Payments' },
@@ -178,11 +210,6 @@ const ALL_TABS = [
   { id: 'documents', label: 'Documents' },
   { id: 'biometric', label: 'Biometric' },
 ];
-
-const props = defineProps({
-  // Which tabs this app shows; the front desk keeps the five it uses most.
-  tabs: { type: Array, default: () => ['overview', 'payments', 'attendance', 'wallet', 'sales', 'workouts', 'measurements', 'documents', 'biometric'] },
-});
 
 const ctx = useAppContext();
 const route = useRoute();

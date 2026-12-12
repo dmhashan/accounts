@@ -27,7 +27,12 @@
     </div>
 
     <div v-if="extraLinks.length" class="v2-row">
-      <RouterLink v-for="link in extraLinks" :key="link.to" :to="link.to" class="v2-btn sm">
+      <RouterLink
+        v-for="link in extraLinks"
+        :key="link.to"
+        :to="link.to"
+        class="v2-btn sm"
+      >
         <component :is="link.icon" :size="16" aria-hidden="true" /> {{ link.label }}
       </RouterLink>
     </div>
@@ -61,7 +66,7 @@
           <span v-if="row.badge" class="v2-badge" :class="row.badgeTone">{{ row.badge }}</span>
         </span>
       </RouterLink>
-      <Pager :meta="meta" :loading="loading" @page="load" />
+      <ListPager :meta="meta" :loading="loading" @page="load" />
     </section>
   </div>
 </template>
@@ -76,7 +81,7 @@ import { ArrowLeftRight, Banknote, Landmark, Plus, Receipt, ShoppingBag, Ticket,
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import PageHeader from '../components/PageHeader.vue';
-import Pager from '../components/Pager.vue';
+import ListPager from '../components/ListPager.vue';
 import { errorMessage, money, plural, shortDate } from '../format';
 
 const props = defineProps({
