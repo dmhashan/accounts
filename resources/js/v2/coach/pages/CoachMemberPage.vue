@@ -33,13 +33,6 @@
           <RouterLink :to="`/members/${member.id}/check-in`" class="v2-btn primary">
             <ClipboardPlus :size="18" aria-hidden="true" /> New check-in
           </RouterLink>
-          <RouterLink
-            v-if="p.workoutAssignments"
-            :to="{ path: '/workout/assignments/new', query: { member_id: member.id } }"
-            class="v2-btn t"
-          >
-            <Dumbbell :size="18" aria-hidden="true" /> Assign workout
-          </RouterLink>
         </div>
       </section>
 
@@ -217,7 +210,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { ClipboardPlus, Dumbbell, UserPlus } from 'lucide-vue-next';
+import { ClipboardPlus, UserPlus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import DataTable from '../../common/components/DataTable.vue';

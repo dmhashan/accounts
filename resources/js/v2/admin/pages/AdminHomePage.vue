@@ -14,9 +14,6 @@
       >
         <Bell :size="18" aria-hidden="true" />
       </RouterLink>
-      <RouterLink v-if="p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn primary">
-        Daily summary
-      </RouterLink>
     </PageHeader>
 
     <div class="v2-page v2-stack">
@@ -239,11 +236,8 @@ const chartLabel = computed(() => (data.value?.money?.months || [])
   .join('; '));
 
 const needs = computed(() => {
+  // Renewals due already has its own number above, so it is not repeated here.
   const list = [];
-  const renewals = data.value?.members?.renewals_due || 0;
-  if (renewals) {
-    list.push({ title: `${plural(renewals, 'renewal')} due`, body: 'Memberships ending within 7 days', to: { path: '/members', query: { filter: 'expiring' } }, action: 'View', icon: CalendarCheck, tone: 'warn' });
-  }
   if (dueCount.value) {
     list.push({ title: `${plural(dueCount.value, 'payment')} not settled`, body: 'Money members still owe', to: { path: '/money', query: { tab: 'due' } }, action: 'View', icon: TriangleAlert, tone: 'bad' });
   }

@@ -52,7 +52,7 @@ bootV2App({
             { label: 'Home', to: '/', icon: Home, tab: 1 },
             (p.members || p.membersList) && { label: 'Members', to: '/members', icon: UsersRound, match: ['/members', '/wallet-topups'] },
             (p.employeesManage || p.employeePaySheetsManage) && { label: 'People', to: '/people', icon: Users, tab: 2, match: ['/people', '/employees', '/payroll'] },
-            (p.payments || p.paymentsManage || p.expenses || p.accounts) && { label: 'Money', to: '/money', icon: WalletCards, tab: 3, match: ['/money', '/accounting', '/sales', '/settings/accounts', '/settings/vouchers'] },
+            (p.payments || p.paymentsManage || p.expenses || p.accounts) && { label: 'Money', to: '/money', icon: WalletCards, tab: 3, match: ['/money', '/accounting', '/sales', '/settings/accounts'] },
             (p.inventoryProducts || p.inventoryStock) && { label: 'Inventory', to: p.inventoryProducts ? '/inventory' : '/inventory/stock', icon: Boxes, match: ['/inventory'] },
             (p.reports || p.stats || p.activity) && { label: 'Reports', to: '/insights', icon: BarChart3, tab: 4, match: ['/insights', '/reports', '/stats', '/activity'] },
             hasSettings && { label: 'Settings', to: '/settings', icon: Settings, match: ['/settings', '/users', '/roles', '/app-access'] },

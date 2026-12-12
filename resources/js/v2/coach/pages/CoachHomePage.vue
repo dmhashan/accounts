@@ -1,14 +1,7 @@
 <template>
   <div>
-    <PageHeader home :title="`Hi ${firstName}`" :subtitle="`Coach · ${subtitle}`">
-      <RouterLink
-        :to="{ path: '/members', query: { pick: 'check-in' } }"
-        class="v2-ib a"
-        aria-label="New check-in"
-      >
-        <ClipboardPlus :size="18" aria-hidden="true" />
-      </RouterLink>
-    </PageHeader>
+    <!-- New check-in is in the + button and on each member's page -->
+    <PageHeader home :title="`Hi ${firstName}`" :subtitle="`Coach · ${subtitle}`" />
 
     <div class="v2-page v2-stack">
       <p v-if="loadError" class="v2-error">
@@ -94,7 +87,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { ClipboardCheck, ClipboardPlus, Dumbbell, Users, Utensils } from 'lucide-vue-next';
+import { ClipboardCheck, Dumbbell, Users, Utensils } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import MiniBars from '../../common/components/MiniBars.vue';

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="People" subtitle="Staff, attendance, payroll and app access" search>
+    <PageHeader title="People" subtitle="Staff, attendance and payroll" search>
       <RouterLink
         v-if="p.employeesManage"
         to="/employees/new"
@@ -15,17 +15,12 @@
         <RouterLink to="/people" class="is-on" aria-current="page">
           Staff
         </RouterLink>
+        <!-- Attendance and salary advances are one page in the current app -->
         <RouterLink v-if="p.employeesManage" to="/employees">
-          Attendance
-        </RouterLink>
-        <RouterLink v-if="p.employeesManage" to="/employees">
-          Salary advances
+          Attendance and advances
         </RouterLink>
         <RouterLink v-if="p.employeePaySheetsManage" to="/payroll">
           Payroll
-        </RouterLink>
-        <RouterLink v-if="p.roles" to="/app-access">
-          App access
         </RouterLink>
       </nav>
 
@@ -63,13 +58,6 @@
             @input="queueSearch"
           />
         </label>
-        <RouterLink
-          v-if="p.employeePaySheetsManage"
-          to="/payroll"
-          class="v2-btn"
-        >
-          <BadgeDollarSign :size="18" aria-hidden="true" /> Run payroll
-        </RouterLink>
       </div>
 
       <p v-if="loadError" class="v2-error">
@@ -113,7 +101,7 @@
 // numbers, search and the staff table. Attendance and advances live in the
 // current app's Employees screen; payroll and app access are v2 screens.
 import { computed, onMounted, ref } from 'vue';
-import { BadgeDollarSign, CalendarOff, Search, UserCheck, UserRoundPlus, Users } from 'lucide-vue-next';
+import { CalendarOff, Search, UserCheck, UserRoundPlus, Users } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import DataTable from '../../common/components/DataTable.vue';

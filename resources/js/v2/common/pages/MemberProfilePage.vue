@@ -64,6 +64,13 @@
             <RouterLink v-if="permissions.edit" :to="`/members/${member.id}/edit`" class="v2-btn full">
               <Pencil :size="18" aria-hidden="true" /> Edit
             </RouterLink>
+            <RouterLink
+              v-if="p.salesCreate"
+              :to="{ path: '/sales/new', query: { member_id: member.id } }"
+              class="v2-btn full"
+            >
+              <ShoppingCart :size="18" aria-hidden="true" /> Sell
+            </RouterLink>
             <a
               v-if="member.phone_number"
               :href="`tel:${member.phone_number}`"
@@ -83,7 +90,7 @@
           </p>
         </section>
 
-        <!-- Tabs -->
+        <!-- Every tab sits in one row; it scrolls sideways on phones -->
         <nav class="v2-tabline" aria-label="Member sections">
           <button
             v-for="tab in visibleTabs"
@@ -123,11 +130,9 @@
             <div class="v2-kvr">
               <span>Next start date</span><b>{{ shortDateLong(paymentInfo?.next_start_date) }}</b>
             </div>
-            <div class="v2-kvr">
-              <span>Phone</span><b>{{ member.phone_number || '—' }}</b>
-            </div>
-            <div class="v2-kvr">
-              <span>WhatsApp</span><b>{{ member.whatsapp_number || (member.allow_whatsapp ? member.phone_number : '—') || '—' }}</b>
+            <!-- The phone number shows under the name; WhatsApp only when it is another number -->
+            <div v-if="member.whatsapp_number && member.whatsapp_number !== member.phone_number" class="v2-kvr">
+              <span>WhatsApp</span><b>{{ member.whatsapp_number }}</b>
             </div>
             <div class="v2-kvr">
               <span>Email</span><b style="overflow-wrap: anywhere">{{ member.email || '—' }}</b>
@@ -145,25 +150,10 @@
               {{ member.comment }}
             </p>
           </section>
-
-          <div class="v2-row" style="gap: 8px">
-            <button
-              v-for="tab in extraTabs"
-              :key="tab.id"
-              type="button"
-              class="v2-btn sm"
-              @click="switchTab(tab.id)"
-            >
-              {{ tab.label }}
-            </button>
-            <RouterLink v-if="p.salesCreate" :to="{ path: '/sales/new', query: { member_id: member.id } }" class="v2-btn sm">
-              <ShoppingCart :size="16" aria-hidden="true" /> Sell
-            </RouterLink>
-          </div>
         </div>
 
         <!-- The other tabs reuse the current app's member tab parts as they are -->
-        <section v-else class="v2-card">
+        <section v-else class="v2-card v2-mtab" :data-tab="activeTab">
           <MemberPaymentsTab v-if="activeTab === 'payments'" ref="paymentsTabRef" :member-id="member.id" />
           <MemberAttendanceTab
             v-if="activeTab === 'attendance'"
@@ -263,15 +253,9 @@ const loadError = ref('');
 const statusBusy = ref(false);
 const actionMessage = ref('');
 
-// The design keeps five tabs; any others open from the buttons under Overview.
-const MAIN_TABS = ['overview', 'payments', 'attendance', 'wallet', 'biometric'];
-const allowedTabs = computed(() => ALL_TABS.filter((tab) => props.tabs.includes(tab.id)));
-const visibleTabs = computed(() => {
-  const main = allowedTabs.value.filter((tab) => MAIN_TABS.includes(tab.id));
-  const current = allowedTabs.value.find((tab) => tab.id === activeTab.value && !MAIN_TABS.includes(tab.id));
-  return current ? [...main, current] : main;
-});
-const extraTabs = computed(() => allowedTabs.value.filter((tab) => !MAIN_TABS.includes(tab.id)));
+// Every tab this app allows sits in the one tab row, so no tab has a second
+// button elsewhere on the page.
+const visibleTabs = computed(() => ALL_TABS.filter((tab) => props.tabs.includes(tab.id)));
 const menuOpen = ref(false);
 const activeTab = ref(tabFromQuery());
 

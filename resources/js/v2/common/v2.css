@@ -974,3 +974,15 @@ html[data-v2]:not([data-role-app='member']) .app-sheet {
 @media (min-width: 700px) {
     .v2-dtable td { height: 56px; }
 }
+
+/* ── Member profile tabs: no repeats ─────────────────────────────────────
+   The reused tab parts open with a heading that repeats the tab's own name
+   ("Payment History" under Payments). The tab row already says it, so the
+   heading is hidden here; the old app keeps it. Wallet and Body keep theirs,
+   because each has two sections. */
+.v2-mtab:is([data-tab="payments"], [data-tab="sales"], [data-tab="workouts"], [data-tab="documents"]) h2 { display: none; }
+.v2-mtab:is([data-tab="payments"], [data-tab="sales"], [data-tab="documents"]) h2 + * { margin-left: auto; }
+/* Sell sits at the top of the profile, so the Sales tab drops its own Add Sale. */
+.v2-mtab[data-tab="sales"] a[href*="/sales/new"] { display: none; }
+/* A header row left with nothing to show goes too. */
+.v2-mtab:is([data-tab="payments"], [data-tab="sales"], [data-tab="workouts"], [data-tab="documents"]) div:has(> h2):not(:has(> :not(h2, a[href*="/sales/new"]))) { display: none; }
