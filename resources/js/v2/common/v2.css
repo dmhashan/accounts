@@ -38,7 +38,7 @@
     --v2-shadow-pop: 0 12px 32px -12px rgba(15, 23, 42, 0.35);
     --v2-side: 248px;
     --v2-rail: 88px;
-    --v2-tabbar: 76px;
+    --v2-tabbar: 60px;
     --v2-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -451,7 +451,7 @@ textarea.v2-input { padding: 10px 12px; min-height: 88px; resize: vertical; }
 /* Overline label */
 .v2-ov { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-caption); }
 
-/* Tab bar (design: 76px, pill behind the icon) */
+/* Tab bar (60px on phones, pill behind the icon) */
 .v2-tabs { padding: 6px 4px var(--v2-safe-bottom); align-items: flex-start; justify-content: space-around; }
 .v2-tab { flex: 0 1 70px; gap: 3px; font-size: 11px; font-weight: 600; color: var(--v2-caption); }
 .v2-tab-pill { width: auto; height: auto; padding: 4px 16px; }
@@ -907,4 +907,70 @@ html[data-v2]:not([data-role-app='member']) .app-sheet {
 @media (max-width: 699px) {
     .v2-meal-row { grid-template-columns: minmax(0, 1fr) 90px 44px; }
     .v2-meal-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+}
+
+/* ── Phones: more room for the page ─────────────────────────────────────────
+   Slim 60px tab bar with the + button in the middle. It slides away while you
+   scroll down and comes back on a scroll up (AppShell sets .is-bars-hidden).
+   A thin title strip stays on top once the page title has scrolled away. */
+.v2-tab-plus { display: none; }
+.v2-tabs-peek, .v2-pstrip { display: none; }
+@media (max-width: 699px) {
+    .v2-tabs { align-items: center; padding: 4px 4px var(--v2-safe-bottom); transition: transform 0.22s ease; will-change: transform; }
+    .v2-tab { gap: 2px; font-size: 11px; }
+    .v2-tab-pill { padding: 3px 14px; }
+    .v2-tab-plus { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 4px; border: none; border-radius: 14px; background: var(--v2-accent); color: #fff; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--v2-accent) 30%, transparent); }
+    .v2-tab-plus:hover { background: var(--v2-accent-strong); }
+    .v2-tab-plus:focus-visible { outline: 2px solid var(--v2-accent); outline-offset: 2px; }
+    .v2-fab { display: none; }
+    .v2-shell:has(.v2-fab) .v2-scroll { padding-bottom: calc(var(--v2-tabbar) + 24px + var(--v2-safe-bottom)); }
+    .v2-shell:has(.v2-fab) .v2-legacy .app-main { padding-bottom: calc(var(--v2-tabbar) + 12px + var(--v2-safe-bottom)); }
+
+    .v2-shell.is-bars-hidden .v2-tabs { transform: translateY(calc(100% + 2px)); }
+    .v2-tabs-peek { position: fixed; left: 50%; bottom: calc(12px + var(--v2-safe-bottom)); z-index: 31; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--v2-line); background: var(--v2-card); color: var(--v2-text); font: inherit; font-size: 13px; font-weight: 600; box-shadow: var(--v2-shadow-pop); cursor: pointer; }
+    .v2-tabs-peek svg { color: var(--v2-accent); }
+
+    .v2-pstrip { position: absolute; top: 0; left: 0; right: 0; z-index: 25; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 4px; background: color-mix(in srgb, var(--v2-card) 94%, transparent); border-bottom: 1px solid var(--v2-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transform: translateY(-100%); opacity: 0; pointer-events: none; transition: transform 0.18s ease, opacity 0.18s ease; }
+    .v2-pstrip.is-on { transform: none; opacity: 1; pointer-events: auto; }
+    .v2-pstrip-title { flex: 1; min-width: 0; padding-left: 12px; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v2-pstrip .v2-ib + .v2-pstrip-title { padding-left: 0; }
+
+    /* Old screens with their own title and back button don't need the extra top bar. */
+    .v2-viewport:has(.v2-legacy .app-page-header-compact) > .v2-topbar { display: none; }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: reduce) {
+    .v2-tabs, .v2-pstrip { transition: none; }
+}
+
+/* ── Tables for every list (DataTable.vue) ────────────────────────────────────
+   The whole row opens the item; a chevron at the end and a hover or pressed shade
+   show it. Buttons inside a row sit above the row link. */
+.v2-dtable tbody tr.is-link { cursor: pointer; }
+.v2-dtable tbody tr.is-link:hover td, .v2-dtable tbody tr.is-link:active td, .v2-dtable tbody tr.is-open td { background: var(--v2-page); }
+.v2-dtable tbody tr.is-link:focus-within td { background: var(--v2-page); }
+.v2-dtable .v2-row-link { display: block; color: inherit; text-decoration: none; min-width: 0; }
+.v2-dtable button.v2-row-link { width: 100%; padding: 0; border: none; background: none; font: inherit; text-align: left; cursor: pointer; }
+.v2-dtable .v2-row-link:focus-visible { outline: 2px solid var(--v2-accent); outline-offset: 4px; border-radius: 4px; }
+.v2-dtable td { height: 52px; }
+.v2-dtable td:first-child:not([colspan]) { max-width: 0; width: 40%; }
+.v2-dtable .v2-dtable-chev { width: 28px; padding-left: 0; padding-right: 12px; color: var(--v2-caption); text-align: right; }
+.v2-dtable .v2-dtable-chev svg { display: block; margin-left: auto; }
+.v2-dtable tr.is-open .v2-dtable-caret { transform: rotate(180deg); }
+.v2-dtable-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v2-dtable-who-text { display: flex; flex-direction: column; min-width: 0; }
+.v2-dtable-who-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-dtable-who-text small { font-size: 12.5px; color: var(--v2-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v2-dtable-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.v2-dtable .v2-badge, .v2-dtable .v2-chip { white-space: nowrap; }
+.v2-dtable td.num { white-space: nowrap; }
+.v2-dtable .v2-empty { height: auto; text-align: center; }
+.v2-only-sm { display: none; }
+@media (max-width: 699px) {
+    .v2-only-sm { display: block; }
+    .v2-dtable td:first-child:not([colspan]) { width: 100%; }
+    .v2-dtable th, .v2-dtable td { padding-top: 8px; padding-bottom: 8px; }
+    .v2-dtable th:not(:first-child), .v2-dtable td:not(:first-child) { padding-left: 6px; }
+}
+@media (min-width: 700px) {
+    .v2-dtable td { height: 56px; }
 }

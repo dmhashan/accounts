@@ -44,24 +44,24 @@
           </div>
         </div>
         <div v-if="loading" class="v2-skeleton" style="height: 180px" />
-        <div v-else style="overflow-x: auto">
-          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px">
+        <div v-else class="v2-table-wrap">
+          <table class="v2-table" style="min-width: 520px" aria-label="App access by role">
             <thead>
-              <tr class="v2-stat-label" style="text-align: left">
-                <th style="padding: 10px 8px">
+              <tr>
+                <th>
                   Role
                 </th>
-                <th style="padding: 10px 8px">
+                <th>
                   People
                 </th>
-                <th v-for="app in apps" :key="app.key" style="padding: 10px 8px; text-align: center">
+                <th v-for="app in apps" :key="app.key" style="text-align: center">
                   {{ app.label }}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="role in roles" :key="role.id" style="border-top: 1px solid var(--v2-line)">
-                <td style="padding: 12px 8px">
+              <tr v-for="role in roles" :key="role.id">
+                <td>
                   <div class="v2-strong">
                     {{ role.name }}
                   </div>
@@ -69,15 +69,15 @@
                     {{ roleNote(role) }}
                   </div>
                 </td>
-                <td class="v2-num" style="padding: 12px 8px">
+                <td class="num">
                   {{ role.users_count }}
                 </td>
                 <template v-if="role.is_member_role">
-                  <td :colspan="apps.length" class="v2-sm v2-muted" style="padding: 12px 8px; text-align: center">
+                  <td :colspan="apps.length" class="v2-sm v2-muted" style="text-align: center">
                     Members sign in to /member with their phone
                   </td>
                 </template>
-                <td v-for="app in role.is_member_role ? [] : apps" :key="app.key" style="padding: 12px 8px; text-align: center">
+                <td v-for="app in role.is_member_role ? [] : apps" :key="app.key" style="text-align: center">
                   <button
                     type="button"
                     role="switch"
@@ -101,7 +101,7 @@
         </div>
       </section>
 
-      <section class="v2-card" aria-labelledby="coaches-title">
+      <section class="v2-card flush" aria-labelledby="coaches-title">
         <div class="v2-card-head">
           <div>
             <h2 id="coaches-title" class="v2-card-title">
@@ -112,17 +112,26 @@
             </p>
           </div>
         </div>
-        <p v-if="!loading && !coaches.length" class="v2-empty">
-          No coaches yet. Turn on the Coach app for your trainers' role.
-        </p>
-        <div v-for="coach in coaches" :key="coach.id" class="v2-list-item">
-          <span class="v2-mini-avatar" style="background: #d1fae5; color: #065f46">{{ initials(coach.name) }}</span>
-          <span class="v2-list-main">
-            <span class="v2-list-title" style="display: block">{{ coach.name }}</span>
-            <span class="v2-list-sub" style="display: block">{{ coach.role }}</span>
-          </span>
-          <span class="v2-chip" :class="coach.members_count ? 'ok' : ''">{{ coach.members_count }} members</span>
-        </div>
+        <DataTable
+          :columns="coachColumns"
+          :rows="coaches"
+          :loading="loading"
+          empty="No coaches yet. Turn on the Coach app for your trainers' role."
+          label="Coaches"
+        >
+          <template #cell-name="{ row: coach }">
+            <span class="v2-dtable-who">
+              <span class="v2-mini-avatar v2-hide-sm" style="background: #d1fae5; color: #065f46">{{ initials(coach.name) }}</span>
+              <span class="v2-dtable-who-text">
+                <b>{{ coach.name }}</b>
+                <small class="v2-only-sm">{{ coach.role }}</small>
+              </span>
+            </span>
+          </template>
+          <template #cell-members_count="{ row: coach }">
+            <span class="v2-chip" :class="coach.members_count ? 'ok' : ''">{{ coach.members_count }} members</span>
+          </template>
+        </DataTable>
       </section>
     </div>
   </div>
@@ -132,6 +141,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import DataTable from '../../common/components/DataTable.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage, initials } from '../../common/format';
 
@@ -140,6 +150,11 @@ const COLORS = { staff: '#b91c1c', admin: '#4338ca', coach: '#047857' };
 const ctx = useAppContext();
 const p = computed(() => ctx.permissions || {});
 const loading = ref(true);
+const coachColumns = [
+  { key: 'name', label: 'Coach' },
+  { key: 'role', label: 'Role', hide: 'sm' },
+  { key: 'members_count', label: 'Members', align: 'end' },
+];
 const loadError = ref('');
 const saveError = ref('');
 const busyKey = ref('');

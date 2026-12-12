@@ -77,66 +77,28 @@
       </p>
 
       <section v-if="p.employeesManage || p.employeePaySheetsManage" class="v2-card flush" aria-label="Staff">
-        <div class="v2-table-wrap">
-          <table class="v2-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th class="v2-hide-sm">
-                  Role
-                </th>
-                <th class="v2-hide-md">
-                  Phone
-                </th>
-                <th class="v2-hide-sm">
-                  Joined
-                </th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="loading">
-                <td colspan="5">
-                  <div class="v2-skeleton" style="height: 80px" />
-                </td>
-              </tr>
-              <tr v-else-if="!rows.length">
-                <td colspan="5" class="v2-muted">
-                  No staff match.
-                </td>
-              </tr>
-              <tr
-                v-for="row in rows"
-                v-else
-                :key="row.id"
-                class="is-link"
-                @click="router.push(`/employees/${row.id}`)"
-              >
-                <td>
-                  <RouterLink :to="`/employees/${row.id}`" class="v2-row" style="gap: 10px; color: inherit; text-decoration: none">
-                    <MemberAvatar :name="row.name" :px="32" />
-                    <span>
-                      <b style="display: block; font-weight: 600">{{ row.name }}</b>
-                      <small class="v2-muted">{{ row.employee_code }}</small>
-                    </span>
-                  </RouterLink>
-                </td>
-                <td class="v2-hide-sm">
-                  {{ [row.job_title, row.department].filter(Boolean).join(' · ') || '—' }}
-                </td>
-                <td class="v2-hide-md">
-                  {{ row.phone || '—' }}
-                </td>
-                <td class="v2-hide-sm">
-                  {{ row.joined_date ? shortDate(row.joined_date) : '—' }}
-                </td>
-                <td>
-                  <span class="v2-badge" :class="row.status === 'active' ? 'v2-tone-ok' : 'v2-tone-nu'"><i />{{ row.status_label || row.status }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          :columns="columns"
+          :rows="rows"
+          :row-link="(row) => `/employees/${row.id}`"
+          :loading="loading"
+          empty="No staff match."
+          label="Staff"
+        >
+          <template #cell-name="{ row }">
+            <span class="v2-dtable-who">
+              <MemberAvatar class="v2-hide-sm" :name="row.name" :px="32" />
+              <span class="v2-dtable-who-text">
+                <b>{{ row.name }}</b>
+                <small class="v2-only-sm">{{ [row.job_title, row.department].filter(Boolean).join(' · ') || row.employee_code }}</small>
+                <small class="v2-hide-sm">{{ row.employee_code }}</small>
+              </span>
+            </span>
+          </template>
+          <template #cell-status="{ row }">
+            <span class="v2-badge" :class="row.status === 'active' ? 'v2-tone-ok' : 'v2-tone-nu'"><i />{{ row.status_label || row.status }}</span>
+          </template>
+        </DataTable>
         <ListPager :meta="meta" :loading="loading" @page="load" />
       </section>
       <p v-else class="v2-empty">
@@ -151,10 +113,10 @@
 // numbers, search and the staff table. Attendance and advances live in the
 // current app's Employees screen; payroll and app access are v2 screens.
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { BadgeDollarSign, CalendarOff, Search, UserCheck, UserRoundPlus, Users } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import DataTable from '../../common/components/DataTable.vue';
 import ListPager from '../../common/components/ListPager.vue';
 import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
@@ -162,8 +124,15 @@ import StatTile from '../../common/components/StatTile.vue';
 import { errorMessage, shortDate } from '../../common/format';
 
 const ctx = useAppContext();
-const router = useRouter();
 const p = computed(() => ctx.permissions || {});
+
+const columns = [
+  { key: 'name', label: 'Name' },
+  { key: 'role', label: 'Role', hide: 'sm', value: (row) => [row.job_title, row.department].filter(Boolean).join(' · ') },
+  { key: 'phone', label: 'Phone', hide: 'md' },
+  { key: 'joined_date', label: 'Joined', hide: 'sm', value: (row) => (row.joined_date ? shortDate(row.joined_date) : '') },
+  { key: 'status', label: 'Status' },
+];
 
 const people = ref(null);
 const rows = ref([]);

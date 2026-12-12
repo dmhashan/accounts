@@ -40,31 +40,27 @@
       </p>
 
       <section class="v2-card flush" aria-live="polite" :aria-busy="loading">
-        <div v-if="loading && !shown.length" class="v2-card-pad">
-          <div class="v2-skeleton" style="height: 200px" />
-        </div>
-        <div v-else-if="!shown.length" class="v2-empty">
-          <template v-if="meals">
-            {{ scope === 'needs' ? 'Every one of your members has a meal plan.' : 'None of your members has a meal plan yet.' }}
-          </template>
-          <template v-else-if="scope === 'mine' && !search">
-            You have no members yet. Open <strong>All members</strong> and take someone on.
-          </template>
-          <template v-else-if="scope === 'due'">
-            Everyone on your list has a recent check-in.
-          </template>
-          <template v-else>
-            No member matches “{{ search }}”.
-          </template>
-        </div>
-        <CoachMemberRow
-          v-for="member in shown"
-          v-else
-          :key="member.id"
-          :member="member"
+        <CoachMemberTable
+          :members="shown"
+          :loading="loading"
           :show-coach="scope === 'all'"
-          :to="rowLink(member)"
-        />
+          :row-link="rowLink"
+        >
+          <template #empty>
+            <template v-if="meals">
+              {{ scope === 'needs' ? 'Every one of your members has a meal plan.' : 'None of your members has a meal plan yet.' }}
+            </template>
+            <template v-else-if="scope === 'mine' && !search">
+              You have no members yet. Open <strong>All members</strong> and take someone on.
+            </template>
+            <template v-else-if="scope === 'due'">
+              Everyone on your list has a recent check-in.
+            </template>
+            <template v-else>
+              No member matches “{{ search }}”.
+            </template>
+          </template>
+        </CoachMemberTable>
         <div v-if="!meals && meta.last_page > 1" class="v2-pager">
           <span>Page {{ meta.current_page }} of {{ meta.last_page }} · {{ meta.total }} members</span>
           <span class="v2-row">
@@ -98,7 +94,7 @@ import { Search } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage } from '../../common/format';
-import CoachMemberRow from '../CoachMemberRow.vue';
+import CoachMemberTable from '../CoachMemberTable.vue';
 
 const props = defineProps({
   // Meals tab: your members split by whether they have a meal plan.

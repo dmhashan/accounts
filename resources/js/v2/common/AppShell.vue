@@ -1,5 +1,5 @@
 <template>
-  <div class="v2-shell">
+  <div class="v2-shell" :class="{ 'is-bars-hidden': barsHidden }">
     <!-- Side menu: icons on tablets, icons and labels on desktops -->
     <nav class="v2-side" :aria-label="`${roleApp.name} menu`">
       <RouterLink to="/" class="v2-brand" :aria-label="`${roleApp.name} home`">
@@ -53,7 +53,7 @@
       </div>
     </nav>
 
-    <div class="v2-viewport">
+    <div class="v2-viewport" @scroll.capture.passive="onViewportScroll">
       <header v-if="!baseRoute.meta?.screen" class="v2-topbar">
         <span class="v2-topbar-title">{{ topbarTitle }}</span>
         <button
@@ -67,6 +67,33 @@
       </header>
       <div v-if="routeLoader.loading" class="app-progress-bar shrink-0" />
 
+      <!-- Phones: once the page title scrolls away, a thin title strip stays on top -->
+      <div
+        v-if="pageHead && baseRoute.meta?.screen"
+        class="v2-pstrip"
+        :class="{ 'is-on': headHidden }"
+        :aria-hidden="headHidden ? undefined : 'true'"
+        :inert="headHidden ? undefined : true"
+      >
+        <RouterLink
+          v-if="pageHead.back"
+          :to="pageHead.back"
+          class="v2-ib"
+          :aria-label="pageHead.backLabel || 'Back'"
+        >
+          <ArrowLeft :size="18" aria-hidden="true" />
+        </RouterLink>
+        <span class="v2-pstrip-title">{{ pageHead.title }}</span>
+        <button
+          type="button"
+          class="v2-ib"
+          aria-label="Back to the top"
+          @click="scrollToTop"
+        >
+          <ArrowUp :size="18" aria-hidden="true" />
+        </button>
+      </div>
+
       <div v-if="baseRoute.meta?.screen" ref="scrollRef" class="v2-scroll">
         <AppBaseRouteView :route="baseRoute" :view-key="baseKey" />
       </div>
@@ -79,31 +106,51 @@
       </div>
     </div>
 
-    <!-- Phone tab bar -->
+    <!-- Phone tab bar: 60px, the + button in the middle, steps aside while scrolling down -->
     <nav class="v2-tabs" :aria-label="`${roleApp.name} menu`">
-      <RouterLink
-        v-for="item in phoneTabs"
-        :key="item.to"
-        :to="item.to"
-        class="v2-tab"
-        :class="{ 'is-active': isActive(item) }"
-        :aria-current="isActive(item) ? 'page' : undefined"
-      >
-        <span class="v2-tab-pill"><component :is="item.icon" :size="22" aria-hidden="true" /></span>
-        {{ item.label }}
-      </RouterLink>
-      <button
-        v-if="overflowNav.length"
-        type="button"
-        class="v2-tab"
-        :class="{ 'is-active': overflowActive }"
-        @click="accountOpen = true"
-      >
-        <span class="v2-tab-pill"><LayoutGrid :size="22" aria-hidden="true" /></span>
-        More
-      </button>
+      <template v-for="slot in barSlots" :key="slot.key">
+        <button
+          v-if="slot.kind === 'plus'"
+          type="button"
+          class="v2-tab-plus"
+          aria-label="Quick actions"
+          @click="quickOpen = true"
+        >
+          <Plus :size="24" aria-hidden="true" />
+        </button>
+        <button
+          v-else-if="slot.kind === 'more'"
+          type="button"
+          class="v2-tab"
+          :class="{ 'is-active': overflowActive }"
+          @click="accountOpen = true"
+        >
+          <span class="v2-tab-pill"><LayoutGrid :size="20" aria-hidden="true" /></span>
+          More
+        </button>
+        <RouterLink
+          v-else
+          :to="slot.item.to"
+          class="v2-tab"
+          :class="{ 'is-active': isActive(slot.item) }"
+          :aria-current="isActive(slot.item) ? 'page' : undefined"
+        >
+          <span class="v2-tab-pill"><component :is="slot.item.icon" :size="20" aria-hidden="true" /></span>
+          {{ slot.item.label }}
+        </RouterLink>
+      </template>
     </nav>
 
+    <button
+      v-if="barsHidden"
+      type="button"
+      class="v2-tabs-peek"
+      @click="barsHidden = false"
+    >
+      <LayoutGrid :size="16" aria-hidden="true" />Menu
+    </button>
+
+    <!-- Tablets and desktops keep the round + button; phones have it in the tab bar -->
     <button
       v-if="hasQuickSheet && !drawerOpen"
       type="button"
@@ -131,9 +178,9 @@
 // v2 app frame. Copied from resources/js/apps/shared/RoleAppShell.vue and changed
 // to the v2 design: side menu with sections, white top bar, tab bar with a pill,
 // a + button for the quick sheet, and the account sheet.
-import { computed, inject, provide, ref, shallowRef, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ChevronDown, Dumbbell, LayoutGrid, Plus } from 'lucide-vue-next';
+import { ArrowLeft, ArrowUp, ChevronDown, Dumbbell, LayoutGrid, Plus } from 'lucide-vue-next';
 import AppRouteDrawer from '../../spa/layout/AppRouteDrawer.vue';
 import AppBaseRouteView from '../../spa/layout/AppBaseRouteView.vue';
 import { apiMutationCount } from '../../spa/composables/useApiClient';
@@ -195,9 +242,17 @@ const tabItems = computed(() => roleApp.nav
   .map((item, index) => ({ item, index }))
   .sort((a, b) => (a.item.tab ?? 99) - (b.item.tab ?? 99) || a.index - b.index)
   .map(({ item }) => item));
-const phoneTabs = computed(() => tabItems.value.slice(0, tabItems.value.length > PHONE_TABS + 1 ? PHONE_TABS : PHONE_TABS + 1));
+// With the + button in the bar there is room for four slots, otherwise five.
+const phoneSlots = computed(() => (hasQuickSheet.value ? PHONE_TABS : PHONE_TABS + 1));
+const phoneTabs = computed(() => tabItems.value.slice(0, tabItems.value.length > phoneSlots.value ? phoneSlots.value - 1 : phoneSlots.value));
 const overflowNav = computed(() => tabItems.value.slice(phoneTabs.value.length));
 const overflowActive = computed(() => overflowNav.value.some(isActive));
+const barSlots = computed(() => {
+  const slots = phoneTabs.value.map((item) => ({ kind: 'tab', key: item.to, item }));
+  if (overflowNav.value.length) slots.push({ kind: 'more', key: 'more' });
+  if (hasQuickSheet.value) slots.splice(Math.ceil(slots.length / 2), 0, { kind: 'plus', key: 'plus' });
+  return slots;
+});
 
 // ── Form drawers: same behaviour as the current app ─────────────────────────
 const lastBaseRoute = shallowRef(null);
@@ -228,7 +283,76 @@ watch(drawerOpen, (open) => {
 
 watch(() => baseRoute.value.path, () => {
   if (scrollRef.value) scrollRef.value.scrollTop = 0;
+  barsHidden.value = false;
 });
+
+// ── Phones: the tab bar steps aside while scrolling down ────────────────────
+// It comes back on a scroll up, near the top or the end of a page, on a new page,
+// and never hides while a field has focus or a sheet or form drawer is open.
+const barsHidden = ref(false);
+const phoneQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 699px)') : null;
+let lastScroller = null;
+let lastTop = 0;
+
+function keepBars() {
+  if (accountOpen.value || quickOpen.value || drawerOpen.value) return true;
+  const active = typeof document !== 'undefined' ? document.activeElement : null;
+  return Boolean(active?.matches?.('input, textarea, select, [contenteditable="true"]'));
+}
+
+function onViewportScroll(event) {
+  const el = event.target;
+  if (!phoneQuery?.matches || !(el instanceof Element)) return;
+  // Small inner scrollers (a chip row, a short card) don't move the bar.
+  if (el.scrollHeight - el.clientHeight < 160) return;
+  const top = el.scrollTop;
+  if (el !== lastScroller) {
+    lastScroller = el;
+    lastTop = top;
+    return;
+  }
+  const delta = top - lastTop;
+  if (Math.abs(delta) < 6) return;
+  lastTop = top;
+  const nearEnd = top + el.clientHeight >= el.scrollHeight - 32;
+  if (top < 56 || nearEnd || delta < 0) barsHidden.value = false;
+  else if (!keepBars()) barsHidden.value = true;
+}
+
+watch([accountOpen, quickOpen, drawerOpen], ([account, quick, drawer]) => {
+  if (account || quick || drawer) barsHidden.value = false;
+});
+
+// ── Phones: thin title strip once the page title has scrolled away ──────────
+// PageHeader registers itself with inject('v2PageHead').
+const pageHead = shallowRef(null);
+const headHidden = ref(false);
+let headObserver = null;
+
+provide('v2PageHead', (info) => {
+  pageHead.value = info;
+  return () => {
+    if (pageHead.value === info) pageHead.value = null;
+  };
+});
+
+watch(pageHead, (info) => {
+  headObserver?.disconnect();
+  headObserver = null;
+  headHidden.value = false;
+  if (!info?.el || typeof IntersectionObserver === 'undefined') return;
+  headObserver = new IntersectionObserver(([entry]) => {
+    headHidden.value = !entry.isIntersecting;
+  }, { root: scrollRef.value || null, threshold: 0 });
+  headObserver.observe(info.el);
+});
+
+onBeforeUnmount(() => headObserver?.disconnect());
+
+function scrollToTop() {
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  scrollRef.value?.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+}
 
 function closeRouteDrawer() {
   const target = baseRoute.value.fullPath;

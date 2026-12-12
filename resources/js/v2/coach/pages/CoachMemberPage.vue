@@ -105,41 +105,40 @@
           <p v-if="!loading && !checkIns.length" class="v2-empty">
             No check-ins yet.
           </p>
-          <div v-else style="overflow-x: auto">
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+          <div v-else class="v2-table-wrap">
+            <table class="v2-table" aria-label="Check-in history">
               <thead>
-                <tr class="v2-stat-label" style="text-align: left">
-                  <th style="padding: 8px">
+                <tr>
+                  <th>
                     Date
                   </th>
-                  <th style="padding: 8px; text-align: right">
+                  <th class="num">
                     Weight
                   </th>
-                  <th v-for="field in tableFields" :key="field.key" style="padding: 8px; text-align: right">
+                  <th v-for="field in tableFields" :key="field.key" class="num">
                     {{ field.label }}
                   </th>
-                  <th style="padding: 8px">
+                  <th>
                     Note
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in checkIns" :key="row.id" style="border-top: 1px solid var(--v2-line)">
-                  <td class="v2-strong" style="padding: 10px 8px; white-space: nowrap">
+                <tr v-for="row in checkIns" :key="row.id">
+                  <td class="v2-strong" style="white-space: nowrap">
                     {{ shortDate(row.measurement_date) }}
                   </td>
-                  <td class="v2-num" style="padding: 10px 8px; text-align: right">
+                  <td class="num">
                     {{ row.weight }}
                   </td>
                   <td
                     v-for="field in tableFields"
                     :key="field.key"
-                    class="v2-num"
-                    style="padding: 10px 8px; text-align: right"
+                    class="num"
                   >
                     {{ row.measurements?.[field.key] ?? '—' }}
                   </td>
-                  <td class="v2-sm v2-muted" style="padding: 10px 8px">
+                  <td class="v2-sm v2-muted">
                     {{ row.notes || '' }}
                   </td>
                 </tr>
@@ -188,21 +187,13 @@
                 Assign
               </RouterLink>
             </div>
-            <p v-if="!workouts.length" class="v2-empty" style="padding: 8px 0">
-              No workout assigned.
-            </p>
-            <RouterLink
-              v-for="w in workouts"
-              :key="w.id"
-              :to="`/workout/assignments/${w.id}`"
-              class="v2-list-item"
-            >
-              <span class="v2-list-main">
-                <span class="v2-list-title" style="display: block">{{ w.title || 'Workout' }}</span>
-                <span class="v2-list-sub" style="display: block">From {{ shortDate(w.effective_date) }}</span>
-              </span>
-              <ChevronRight :size="18" aria-hidden="true" />
-            </RouterLink>
+            <DataTable
+              :columns="workoutColumns"
+              :rows="workouts"
+              :row-link="(w) => `/workout/assignments/${w.id}`"
+              empty="No workout assigned."
+              label="Workouts"
+            />
           </section>
 
           <button
@@ -226,9 +217,10 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { ChevronRight, ClipboardPlus, Dumbbell, UserPlus } from 'lucide-vue-next';
+import { ClipboardPlus, Dumbbell, UserPlus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import DataTable from '../../common/components/DataTable.vue';
 import LineChart from '../../common/components/LineChart.vue';
 import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
@@ -237,6 +229,10 @@ import { errorMessage, shortDate } from '../../common/format';
 const route = useRoute();
 const ctx = useAppContext();
 const p = computed(() => ctx.permissions || {});
+const workoutColumns = [
+  { key: 'title', label: 'Workout', value: (w) => w.title || 'Workout' },
+  { key: 'effective_date', label: 'From', value: (w) => shortDate(w.effective_date) },
+];
 
 const loading = ref(true);
 const error = ref('');

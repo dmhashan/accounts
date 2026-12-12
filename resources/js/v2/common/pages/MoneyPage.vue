@@ -74,28 +74,37 @@
       </p>
 
       <section class="v2-card flush" :aria-label="currentTab?.label">
-        <div v-if="loading && !rows.length" style="padding: 16px">
-          <div class="v2-skeleton" style="height: 160px" />
-        </div>
-        <p v-else-if="!rows.length" class="v2-empty">
-          {{ currentTab?.empty }}
-        </p>
-        <RouterLink
-          v-for="row in rows"
-          :key="`${row.kind}-${row.id}`"
-          :to="row.to"
-          class="v2-list-item"
+        <DataTable
+          :columns="columns"
+          :rows="rows"
+          :row-key="(row) => `${row.kind}-${row.id}`"
+          :row-link="(row) => row.to"
+          :loading="loading"
+          :empty="currentTab?.empty"
+          :label="currentTab?.label"
         >
-          <LeadIcon :icon="row.icon" :tone="row.tone" />
-          <span class="v2-list-main">
-            <span class="v2-list-title" style="display: block">{{ row.title }}</span>
-            <span class="v2-list-sub" style="display: block">{{ row.sub }}</span>
-          </span>
-          <span class="v2-list-end">
-            <span class="v2-strong v2-num" :class="row.amount < 0 ? 'v2-bad' : ''">{{ money(row.amount) }}</span>
+          <template #cell-title="{ row }">
+            <span class="v2-dtable-who">
+              <LeadIcon
+                class="v2-hide-sm"
+                :icon="row.icon"
+                :tone="row.tone"
+                :size="32"
+              />
+              <span class="v2-dtable-who-text">
+                <b>{{ row.title }}</b>
+                <small class="v2-only-sm">{{ row.sub }}</small>
+              </span>
+            </span>
+          </template>
+          <template #cell-badge="{ row }">
             <span v-if="row.badge" class="v2-badge" :class="`v2-tone-${row.badgeTone}`"><i />{{ row.badge }}</span>
-          </span>
-        </RouterLink>
+            <span v-else class="v2-muted">Paid</span>
+          </template>
+          <template #cell-amount="{ row }">
+            <span class="v2-strong v2-num" :class="row.amount < 0 ? 'v2-bad' : ''">{{ money(row.amount) }}</span>
+          </template>
+        </DataTable>
         <ListPager :meta="meta" :loading="loading" @page="load" />
       </section>
     </div>
@@ -111,6 +120,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ArrowLeftRight, Banknote, FileClock, Landmark, Plus, Receipt, ShoppingBag, Ticket, WalletCards } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import DataTable from '../components/DataTable.vue';
 import LeadIcon from '../components/LeadIcon.vue';
 import PageHeader from '../components/PageHeader.vue';
 import ListPager from '../components/ListPager.vue';
@@ -145,6 +155,14 @@ const extraLinks = computed(() => {
 
 const active = ref(tabs.value.some((tab) => tab.id === route.query.tab) ? String(route.query.tab) : (tabs.value[0]?.id || 'payments'));
 const currentTab = computed(() => tabs.value.find((tab) => tab.id === active.value));
+
+const FIRST_COLUMN = { payments: 'Member', due: 'Member', expenses: 'Category', sales: 'Customer' };
+const columns = computed(() => [
+  { key: 'title', label: FIRST_COLUMN[active.value] || 'Item' },
+  { key: 'sub', label: 'Details', hide: 'sm', class: 'v2-muted' },
+  active.value !== 'expenses' && { key: 'badge', label: 'Status' },
+  { key: 'amount', label: 'Amount', align: 'end' },
+].filter(Boolean));
 const rows = ref([]);
 const meta = ref(null);
 const loading = ref(false);
