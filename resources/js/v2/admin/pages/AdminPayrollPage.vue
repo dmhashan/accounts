@@ -1,12 +1,15 @@
 <template>
   <div>
-    <ScreenHero title="Payroll" subtitle="Monthly pay runs built from attendance, leave and daily rates">
-      <template #actions>
-        <button type="button" class="v2-btn light" @click="formOpen = !formOpen">
-          <Plus :size="18" aria-hidden="true" /> New pay run
-        </button>
-      </template>
-    </ScreenHero>
+    <PageHeader
+      title="Payroll"
+      subtitle="Monthly pay runs built from attendance, leave and daily rates"
+      back="/people"
+      back-label="Back to people"
+    >
+      <button type="button" class="v2-btn primary" @click="formOpen = !formOpen">
+        <Plus :size="18" aria-hidden="true" /> New pay run
+      </button>
+    </PageHeader>
 
     <div class="v2-body">
       <section v-if="formOpen" class="v2-card" aria-labelledby="new-run-title">
@@ -195,7 +198,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Plus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
-import ScreenHero from '../../common/components/ScreenHero.vue';
+import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage, money, todayIso } from '../../common/format';
 
 const loading = ref(true);

@@ -1,19 +1,28 @@
 <template>
   <div>
-    <ScreenHero :title="`${greeting()}, ${firstName}`" :subtitle="`${data?.month_label || ''} so far · ${ctx.tenant?.name || ''}`">
-      <template #actions>
-        <RouterLink v-if="p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn on-hero">
-          Daily summary
-        </RouterLink>
-        <RouterLink v-if="p.employeesManage" to="/employees" class="v2-btn light">
-          People
-        </RouterLink>
-      </template>
-    </ScreenHero>
+    <PageHeader
+      home
+      search
+      :title="`${greeting()}, ${firstName}`"
+      :subtitle="`${data?.month_label || 'This month'} so far · ${ctx.tenant?.name || ''}`"
+    >
+      <RouterLink
+        v-if="p.notifications"
+        to="/settings/notifications"
+        class="v2-ib o"
+        aria-label="Notifications"
+      >
+        <Bell :size="18" aria-hidden="true" />
+      </RouterLink>
+      <RouterLink v-if="p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn primary">
+        Daily summary
+      </RouterLink>
+    </PageHeader>
 
-    <div class="v2-body">
+    <div class="v2-page v2-stack">
       <p v-if="loadError" class="v2-error">
-        {{ loadError }} <button
+        {{ loadError }}
+        <button
           type="button"
           class="v2-btn sm"
           style="margin-left: 8px"
@@ -23,64 +32,59 @@
         </button>
       </p>
 
-      <div class="v2-grid">
-        <template v-if="loading || data?.money">
-          <StatCard
-            label="Income this month"
-            :value="money(data?.money?.income)"
-            :note="`Today ${money(data?.money?.today_income)}`"
-            :loading="loading"
-          />
-          <StatCard
-            label="Expenses this month"
-            :value="money(data?.money?.expenses)"
-            note="Including payroll paid"
-            :loading="loading"
-          />
-        </template>
-        <StatCard
+      <div class="v2-grid v2-grid-4">
+        <StatTile
+          v-if="loading || data?.money"
+          :icon="Banknote"
+          label="Income this month"
+          :value="money(data?.money?.income)"
+          :note="`Today ${money(data?.money?.today_income)}`"
+          tone="ok"
+          :loading="loading"
+          to="/money"
+        />
+        <StatTile
+          :icon="UsersRound"
           label="Active members"
           :value="data?.members?.active ?? '—'"
           :note="`${data?.members?.new_this_month ?? 0} joined this month`"
           :loading="loading"
+          to="/members"
         />
-        <StatCard
+        <StatTile
+          :icon="CalendarCheck"
           label="Renewals due"
           :value="data?.members?.renewals_due ?? '—'"
           note="Ending within 7 days"
+          :tone="data?.members?.renewals_due ? 'warn' : ''"
           :loading="loading"
+          :to="{ path: '/members', query: { filter: 'expiring' } }"
         />
-        <template v-if="!loading && !data?.money">
-          <StatCard label="Visits today" :value="data?.members?.visits_today ?? '—'" note="From the door scanner" />
-        </template>
+        <StatTile
+          v-if="loading || data?.money"
+          :icon="Receipt"
+          label="Expenses"
+          :value="money(data?.money?.expenses)"
+          note="Including payroll paid"
+          :loading="loading"
+          :to="{ path: '/money', query: { tab: 'expenses' } }"
+        />
+        <StatTile
+          v-else
+          :icon="UserCheck"
+          label="Visits today"
+          :value="data?.members?.visits_today ?? '—'"
+          note="From the door scanner"
+        />
       </div>
 
-      <RouterLink
-        v-if="p.dashboard"
-        to="/chatbot"
-        class="v2-banner"
-        style="text-decoration: none"
-      >
-        <Sparkles :size="20" aria-hidden="true" />
-        <span class="v2-banner-main">
-          <span class="v2-banner-title" style="display: block">Ask the assistant</span>
-          Questions about members, money or stock, answered from your own data.
-        </span>
-        <ChevronRight :size="18" aria-hidden="true" />
-      </RouterLink>
-
-      <div class="v2-cols">
-        <section v-if="loading || data?.money" class="v2-card" aria-labelledby="money-title">
+      <div class="v2-cols2">
+        <section v-if="loading || data?.money" class="v2-card" aria-labelledby="income-title">
           <div class="v2-card-head">
-            <div>
-              <h2 id="money-title" class="v2-card-title">
-                Income and expenses
-              </h2>
-              <p class="v2-card-sub">
-                Last 6 months. Income is member payments and sales collected.
-              </p>
-            </div>
-            <span v-if="net !== null" class="v2-chip" :class="net >= 0 ? 'ok' : 'bad'">Net {{ money(net) }}</span>
+            <h2 id="income-title" class="v2-card-title">
+              Income by month
+            </h2>
+            <span v-if="net !== null" class="v2-badge" :class="net >= 0 ? 'v2-tone-ok' : 'v2-tone-bad'"><i />Net {{ money(net) }}</span>
           </div>
           <div v-if="loading" class="v2-skeleton" style="height: 200px" />
           <BarChart
@@ -94,79 +98,110 @@
           />
         </section>
 
-        <div class="v2-stack">
-          <section v-if="data?.people" class="v2-card" aria-labelledby="people-title">
-            <div class="v2-card-head">
-              <h2 id="people-title" class="v2-card-title">
-                People today
-              </h2>
-              <RouterLink to="/employees" class="v2-sm v2-strong" style="color: var(--v2-accent)">
-                All employees
+        <section class="v2-card" aria-labelledby="needs-title">
+          <h2 id="needs-title" class="v2-card-title" style="margin-bottom: 10px">
+            Needs you
+          </h2>
+          <div v-if="loading" class="v2-skeleton" style="height: 140px" />
+          <div v-else-if="needs.length" class="v2-stack" style="gap: 10px">
+            <div
+              v-for="item in needs"
+              :key="item.title"
+              class="v2-banner"
+              :class="item.tone"
+            >
+              <component :is="item.icon" :size="20" aria-hidden="true" />
+              <div class="v2-banner-main">
+                <div class="v2-banner-title">
+                  {{ item.title }}
+                </div>
+                <small>{{ item.body }}</small>
+              </div>
+              <RouterLink :to="item.to" class="v2-btn sm t v2-banner-act">
+                {{ item.action }}
               </RouterLink>
             </div>
-            <div class="v2-grid-3">
-              <div>
-                <div class="v2-stat-label">
-                  Present
-                </div><div class="v2-stat-value">
-                  {{ data.people.present_today }}
-                </div>
-              </div>
-              <div>
-                <div class="v2-stat-label">
-                  On leave
-                </div><div class="v2-stat-value">
-                  {{ data.people.on_leave_today }}
-                </div>
-              </div>
-              <div>
-                <div class="v2-stat-label">
-                  Absent
-                </div><div class="v2-stat-value">
-                  {{ data.people.absent_today }}
-                </div>
-              </div>
-            </div>
-            <p class="v2-sm v2-muted" style="margin: 10px 0 0">
-              {{ data.people.active }} active employees
-            </p>
-          </section>
+          </div>
+          <p v-else class="v2-empty" style="padding: 16px 0">
+            Nothing needs you right now.
+          </p>
+        </section>
+      </div>
 
-          <section class="v2-card" aria-labelledby="go-title">
-            <h2 id="go-title" class="v2-card-title" style="margin-bottom: 4px">
-              Go to
+      <div class="v2-cols2">
+        <section v-if="p.payments || p.paymentsManage" class="v2-card flush" aria-labelledby="latest-title">
+          <div class="v2-card-head">
+            <h2 id="latest-title" class="v2-card-title">
+              Latest payments
             </h2>
-            <RouterLink
-              v-for="link in links"
-              :key="link.to"
-              :to="link.to"
-              class="v2-list-item"
-            >
-              <span class="v2-mini-avatar"><component :is="link.icon" :size="18" aria-hidden="true" /></span>
-              <span class="v2-list-main">
-                <span class="v2-list-title" style="display: block">{{ link.label }}</span>
-                <span class="v2-list-sub" style="display: block">{{ link.note }}</span>
-              </span>
-              <ChevronRight :size="18" aria-hidden="true" class="v2-muted" />
+            <RouterLink to="/money" class="v2-card-link">
+              See all
             </RouterLink>
-          </section>
-        </div>
+          </div>
+          <div v-if="paymentsLoading" class="v2-card-pad">
+            <div class="v2-skeleton" style="height: 120px" />
+          </div>
+          <p v-else-if="!payments.length" class="v2-empty">
+            No payments yet.
+          </p>
+          <ListRow
+            v-for="item in payments"
+            v-else
+            :key="item.id"
+            :title="item.member_name || 'Payment'"
+            :sub="[item.payment_plan_name || (item.is_membership ? 'Membership' : 'Payment'), item.payment_method_name, shortDate(item.payment_date)].filter(Boolean).join(' · ')"
+            :to="`/accounting/payments/${item.id}`"
+          >
+            <template #lead>
+              <MemberAvatar :name="item.member_name || '?'" />
+            </template>
+            <span class="v2-strong v2-num">{{ money(item.amount) }}</span>
+          </ListRow>
+        </section>
+
+        <section v-if="p.dashboard" class="v2-card" aria-labelledby="assistant-title">
+          <div class="v2-row" style="gap: 10px; margin-bottom: 10px; flex-wrap: nowrap">
+            <LeadIcon :icon="Sparkles" tone="new" />
+            <div>
+              <h2 id="assistant-title" class="v2-card-title">
+                Assistant
+              </h2>
+              <small class="v2-muted">Ask about members, money or stock</small>
+            </div>
+          </div>
+          <div class="v2-row" style="gap: 8px; margin-bottom: 12px">
+            <RouterLink
+              v-for="hint in hints"
+              :key="hint"
+              to="/chatbot"
+              class="v2-chip-btn"
+            >
+              {{ hint }}
+            </RouterLink>
+          </div>
+          <RouterLink to="/chatbot" class="v2-btn t full">
+            Open assistant
+          </RouterLink>
+        </section>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-// v2 admin home. Copied from resources/js/apps/admin/pages/AdminHomePage.vue;
-// the v2 look comes from v2.css, and it adds the assistant link.
+// v2 admin home, laid out as the design's Admin-Home screen: four numbers, income
+// by month, what needs the owner, latest payments and the assistant.
 import { computed, onMounted, ref } from 'vue';
-import { BadgeDollarSign, BarChart3, ChevronRight, KeyRound, Settings, Sparkles, Users, WalletCards } from 'lucide-vue-next';
+import { Banknote, Bell, CalendarCheck, Receipt, Sparkles, TriangleAlert, UserCheck, UserX, UsersRound } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import BarChart from '../../common/components/BarChart.vue';
-import ScreenHero from '../../common/components/ScreenHero.vue';
-import StatCard from '../../common/components/StatCard.vue';
-import { errorMessage, greeting, money } from '../../common/format';
+import LeadIcon from '../../common/components/LeadIcon.vue';
+import ListRow from '../../common/components/ListRow.vue';
+import MemberAvatar from '../../common/components/MemberAvatar.vue';
+import PageHeader from '../../common/components/PageHeader.vue';
+import StatTile from '../../common/components/StatTile.vue';
+import { errorMessage, greeting, money, plural, shortDate } from '../../common/format';
 
 const ctx = useAppContext();
 const p = computed(() => ctx.permissions || {});
@@ -175,20 +210,32 @@ const firstName = computed(() => String(ctx.user?.name || '').split(' ')[0] || '
 const loading = ref(true);
 const loadError = ref('');
 const data = ref(null);
+const payments = ref([]);
+const paymentsLoading = ref(true);
+const dueCount = ref(0);
+
+const hints = ['Who has not paid?', 'Best selling product', 'Visits this week'];
 
 const net = computed(() => (data.value?.money ? data.value.money.income - data.value.money.expenses : null));
 const chartLabel = computed(() => (data.value?.money?.months || [])
   .map((m) => `${m.label}: income ${money(m.income)}, expenses ${money(m.expenses)}`)
   .join('; '));
 
-const links = computed(() => [
-  p.value.employeesManage && { to: '/employees', label: 'People', note: 'Employees, attendance and leave', icon: Users },
-  p.value.employeePaySheetsManage && { to: '/payroll', label: 'Payroll', note: 'Monthly pay runs and pay slips', icon: BadgeDollarSign },
-  p.value.accounts && { to: '/accounting/transactions', label: 'Money', note: 'Accounts, transfers and adjustments', icon: WalletCards },
-  p.value.reports && { to: '/reports', label: 'Reports', note: 'Daily summary, profit and members', icon: BarChart3 },
-  p.value.roles && { to: '/app-access', label: 'App access', note: 'Which roles open Staff, Admin and Coach', icon: KeyRound },
-  p.value.settings && { to: '/settings', label: 'Settings', note: 'Gym details, plans, SMS and devices', icon: Settings },
-].filter(Boolean));
+const needs = computed(() => {
+  const list = [];
+  const renewals = data.value?.members?.renewals_due || 0;
+  if (renewals) {
+    list.push({ title: `${plural(renewals, 'renewal')} due`, body: 'Memberships ending within 7 days', to: { path: '/members', query: { filter: 'expiring' } }, action: 'View', icon: CalendarCheck, tone: 'warn' });
+  }
+  if (dueCount.value) {
+    list.push({ title: `${plural(dueCount.value, 'payment')} not settled`, body: 'Money members still owe', to: { path: '/money', query: { tab: 'due' } }, action: 'View', icon: TriangleAlert, tone: 'bad' });
+  }
+  const absent = data.value?.people?.absent_today || 0;
+  if (absent) {
+    list.push({ title: `${plural(absent, 'staff member')} not in`, body: 'No check-in today yet', to: '/people', action: 'View', icon: UserX, tone: 'info' });
+  }
+  return list;
+});
 
 async function load() {
   loading.value = true;
@@ -202,5 +249,27 @@ async function load() {
   }
 }
 
-onMounted(load);
+async function loadPayments() {
+  if (!p.value.payments && !p.value.paymentsManage) {
+    paymentsLoading.value = false;
+    return;
+  }
+  try {
+    const [latest, due] = await Promise.all([
+      apiRequest('/api/payments', { params: { page: 1, per_page: 5, status: 'all' } }),
+      apiRequest('/api/payments', { params: { page: 1, per_page: 1, status: 'outstanding' } }),
+    ]);
+    payments.value = latest?.data || [];
+    dueCount.value = due?.meta?.total || 0;
+  } catch {
+    payments.value = [];
+  } finally {
+    paymentsLoading.value = false;
+  }
+}
+
+onMounted(() => {
+  load();
+  loadPayments();
+});
 </script>

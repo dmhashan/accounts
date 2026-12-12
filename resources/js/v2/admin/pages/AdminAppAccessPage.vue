@@ -1,12 +1,15 @@
 <template>
   <div>
-    <ScreenHero title="App access" subtitle="Who can sign in to which app. The full app (/#/) stays open to everyone as today.">
-      <template #actions>
-        <RouterLink v-if="p.roles" to="/roles" class="v2-btn on-hero">
-          All permissions
-        </RouterLink>
-      </template>
-    </ScreenHero>
+    <PageHeader
+      title="App access"
+      subtitle="Who can sign in to which app. The full app (/#/) stays open to everyone as today."
+      back="/people"
+      back-label="Back to people"
+    >
+      <RouterLink v-if="p.roles" to="/roles" class="v2-btn">
+        All permissions
+      </RouterLink>
+    </PageHeader>
 
     <div class="v2-body">
       <p v-if="loadError" class="v2-error">
@@ -129,7 +132,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
-import ScreenHero from '../../common/components/ScreenHero.vue';
+import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage, initials } from '../../common/format';
 
 const COLORS = { staff: '#b91c1c', admin: '#4338ca', coach: '#047857' };

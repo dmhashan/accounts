@@ -10,13 +10,13 @@
       @keydown.esc="$emit('close')"
     >
       <div class="v2-sheet-handle" />
-      <div class="v2-card-head" style="margin-bottom: 4px">
+      <div class="v2-sheet-head">
         <h2 id="v2-quick-title" class="v2-sheet-title">
           Quick actions
         </h2>
         <button
           type="button"
-          class="v2-icon-btn"
+          class="v2-ib"
           aria-label="Close"
           @click="$emit('close')"
         >
@@ -24,22 +24,22 @@
         </button>
       </div>
 
-      <div v-if="actions.length" class="v2-action-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+      <div v-if="actions.length" class="v2-qa-grid">
         <button
           v-for="action in actions"
           :key="action.id"
           type="button"
-          class="v2-action"
+          class="v2-qa"
           @click="run(action)"
         >
-          <span class="v2-action-icon" :class="action.tone"><component :is="action.icon" :size="20" aria-hidden="true" /></span>
+          <LeadIcon :icon="action.icon" :tone="action.tone || 'nu'" />
           {{ action.label }}
         </button>
       </div>
 
       <template v-if="showDoors">
         <div class="v2-section-label">
-          Front door
+          Doors
         </div>
         <p v-if="doorChecking" class="v2-muted v2-sm">
           Checking the door…
@@ -93,35 +93,43 @@
             Reset to usual access
           </button>
         </div>
-        <div v-else class="v2-action-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
-          <button
-            type="button"
-            class="v2-action"
-            :disabled="doorBusy"
-            @click="unlockOnce"
-          >
-            <span class="v2-action-icon ok"><LockOpen :size="20" aria-hidden="true" /></span>
-            Unlock once
-          </button>
-          <button
-            type="button"
-            class="v2-action"
-            :disabled="doorBusy"
-            @click="confirmKeepOpen = true"
-          >
-            <span class="v2-action-icon bad"><TriangleAlert :size="20" aria-hidden="true" /></span>
-            Keep unlocked
-          </button>
+        <div v-else class="v2-card flush">
+          <div class="v2-list-item">
+            <LeadIcon :icon="DoorOpen" tone="info" />
+            <span class="v2-list-main">
+              <span class="v2-list-title" style="display: block">Front door</span>
+              <span class="v2-list-sub" style="display: block">Connected</span>
+            </span>
+            <button
+              type="button"
+              class="v2-btn sm t"
+              :disabled="doorBusy"
+              @click="unlockOnce"
+            >
+              <LockOpen :size="16" aria-hidden="true" /> Unlock
+            </button>
+            <button
+              type="button"
+              class="v2-btn sm"
+              :disabled="doorBusy"
+              @click="confirmKeepOpen = true"
+            >
+              Keep open
+            </button>
+          </div>
         </div>
       </template>
 
       <template v-if="roleApp.quickExtras?.calculator">
         <div class="v2-section-label">
-          Tools
-        </div>
-        <button type="button" class="v2-action" @click="calculatorOpen = true">
-          <span class="v2-action-icon info"><Calculator :size="20" aria-hidden="true" /></span>
           Calculator
+        </div>
+        <button type="button" class="v2-card v2-list-item v2-row-btn" @click="calculatorOpen = true">
+          <LeadIcon :icon="Calculator" tone="info" />
+          <span class="v2-list-main">
+            <span class="v2-list-title" style="display: block">Open the calculator</span>
+            <span class="v2-list-sub" style="display: block">Add up a bill or work out change</span>
+          </span>
         </button>
       </template>
 
@@ -145,10 +153,11 @@
 // calculator. The door and calculator parts copy the logic of the current app's
 // floating menu (resources/js/spa/App.vue), which stays as it is.
 import { computed, inject, nextTick, onMounted, ref } from 'vue';
-import { Calculator, LockOpen, RotateCcw, TriangleAlert, X } from 'lucide-vue-next';
+import { Calculator, DoorOpen, LockOpen, RotateCcw, TriangleAlert, X } from 'lucide-vue-next';
 import CalculatorModal from '../../spa/components/CalculatorModal.vue';
 import { apiRequest } from '../../spa/composables/useApiClient';
 import { useAppContext } from '../../spa/composables/useAppContext';
+import LeadIcon from './components/LeadIcon.vue';
 import { errorMessage } from './format';
 
 const emit = defineEmits(['close']);

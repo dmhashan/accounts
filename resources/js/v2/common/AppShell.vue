@@ -5,7 +5,7 @@
       <RouterLink to="/" class="v2-brand" :aria-label="`${roleApp.name} home`">
         <span class="v2-brand-mark">
           <img v-if="logoUrl" :src="logoUrl" alt="" />
-          <span v-else>{{ tenantInitial }}</span>
+          <Dumbbell v-else :size="20" aria-hidden="true" />
         </span>
         <span class="v2-brand-text">
           <span class="v2-brand-name" style="display: block">{{ tenantName }}</span>
@@ -27,6 +27,7 @@
         >
           <component :is="item.icon" :size="20" aria-hidden="true" />
           <span>{{ item.label }}</span>
+          <span v-if="item.badge" class="v2-badge v2-tone-ac">{{ item.badge }}</span>
         </RouterLink>
       </template>
 
@@ -37,17 +38,23 @@
           :aria-label="`${userName}: switch app, dark mode or sign out`"
           @click="accountOpen = true"
         >
-          <span class="v2-avatar sm">{{ userInitials }}</span>
+          <span class="v2-avatar sm v2-tone-ac" style="width: 28px; height: 28px; font-size: 11px">{{ userInitials }}</span>
           <span class="v2-me-text">
             <span class="v2-list-title" style="display: block; font-size: 14px">{{ userName }}</span>
-            <span class="v2-list-sub" style="display: block">{{ roleLabel }}</span>
+            <span class="v2-list-sub" style="display: block">{{ roleLabel }} · switch app</span>
           </span>
+          <ChevronDown
+            :size="16"
+            class="v2-me-text"
+            style="flex: none"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </nav>
 
     <div class="v2-viewport">
-      <header class="v2-topbar">
+      <header v-if="!baseRoute.meta?.screen" class="v2-topbar">
         <span class="v2-topbar-title">{{ topbarTitle }}</span>
         <button
           type="button"
@@ -92,7 +99,7 @@
         :class="{ 'is-active': overflowActive }"
         @click="accountOpen = true"
       >
-        <span class="v2-tab-pill"><Menu :size="22" aria-hidden="true" /></span>
+        <span class="v2-tab-pill"><LayoutGrid :size="22" aria-hidden="true" /></span>
         More
       </button>
     </nav>
@@ -124,9 +131,9 @@
 // v2 app frame. Copied from resources/js/apps/shared/RoleAppShell.vue and changed
 // to the v2 design: side menu with sections, white top bar, tab bar with a pill,
 // a + button for the quick sheet, and the account sheet.
-import { computed, inject, ref, shallowRef, watch } from 'vue';
+import { computed, inject, provide, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Menu, Plus } from 'lucide-vue-next';
+import { ChevronDown, Dumbbell, LayoutGrid, Plus } from 'lucide-vue-next';
 import AppRouteDrawer from '../../spa/layout/AppRouteDrawer.vue';
 import AppBaseRouteView from '../../spa/layout/AppBaseRouteView.vue';
 import { apiMutationCount } from '../../spa/composables/useApiClient';
@@ -146,17 +153,20 @@ const accountOpen = ref(false);
 const quickOpen = ref(false);
 const scrollRef = ref(null);
 
+// Pages open the quick sheet (doors, calculator) with inject('v2OpenQuick').
+provide('v2OpenQuick', () => { quickOpen.value = true; });
+provide('v2OpenAccount', () => { accountOpen.value = true; });
+
 const userName = computed(() => ctx.user?.name || 'Me');
 const userInitials = computed(() => initials(userName.value));
 const roleLabel = computed(() => `${roleApp.name} app`);
 const tenantName = computed(() => ctx.tenant?.name || roleApp.name);
-const tenantInitial = computed(() => tenantName.value.charAt(0).toUpperCase());
 const logoUrl = computed(() => ctx.tenant?.logo_url || null);
 const hasQuickSheet = computed(() => roleApp.quickActions.length > 0 || roleApp.quickExtras?.calculator);
 
 const navGroups = computed(() => {
   const groups = [];
-  roleApp.nav.forEach((item) => {
+  roleApp.nav.filter((item) => !item.phoneOnly).forEach((item) => {
     const label = item.section || '';
     let group = groups.find((entry) => entry.label === label);
     if (!group) {
@@ -179,7 +189,12 @@ function isActive(item) {
   return prefixes.some((prefix) => matchesPath(path, prefix));
 }
 
-const tabItems = computed(() => roleApp.nav.filter((item) => !item.desktopOnly));
+// Items with a tab number come first on the phone tab bar, in that order.
+const tabItems = computed(() => roleApp.nav
+  .filter((item) => !item.desktopOnly)
+  .map((item, index) => ({ item, index }))
+  .sort((a, b) => (a.item.tab ?? 99) - (b.item.tab ?? 99) || a.index - b.index)
+  .map(({ item }) => item));
 const phoneTabs = computed(() => tabItems.value.slice(0, tabItems.value.length > PHONE_TABS + 1 ? PHONE_TABS : PHONE_TABS + 1));
 const overflowNav = computed(() => tabItems.value.slice(phoneTabs.value.length));
 const overflowActive = computed(() => overflowNav.value.some(isActive));
