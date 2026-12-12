@@ -28,6 +28,12 @@ export default defineConfig({
                 'resources/js/apps/staff/main.js',
                 'resources/js/apps/admin/main.js',
                 'resources/js/apps/coach/main.js',
+                // v2: the redesigned apps (resources/js/v2), beside everything above
+                'resources/js/v2/common/v2.css',
+                'resources/js/v2/staff/main.js',
+                'resources/js/v2/admin/main.js',
+                'resources/js/v2/coach/main.js',
+                'resources/js/v2/member/main.js',
             ],
             refresh: true,
         }),

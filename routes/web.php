@@ -99,6 +99,22 @@ Route::middleware([IdentifyTenant::class])->group(function () {
             ->name('apps.' . $roleApp);
     }
 
+    // v2: the redesigned apps, built beside everything above (resources/js/v2).
+    // Nothing above changes: /#/, /staff, /admin, /coach and /member stay as they are.
+    foreach (array_keys(RoleApps::APPS) as $roleApp) {
+        Route::get('/v2/' . $roleApp . '/{path?}', fn () => view('v2.shell', [
+            'app' => $roleApp,
+            'appLabel' => RoleApps::APPS[$roleApp]['label'],
+            'themeColor' => ['staff' => '#b91c1c', 'admin' => '#4338ca', 'coach' => '#047857'][$roleApp],
+        ]))
+            ->where('path', '.*')
+            ->middleware('app.access:' . $roleApp)
+            ->name('v2.' . $roleApp);
+    }
+    Route::get('/v2/member/{path?}', fn () => view('v2.member'))
+        ->where('path', '.*')
+        ->name('v2.member');
+
     // Public campaign registration pages
     Route::get('/campaigns/{slug}', fn () => view('campaigns.public'))
         ->where('slug', '[a-z0-9\-]+')
