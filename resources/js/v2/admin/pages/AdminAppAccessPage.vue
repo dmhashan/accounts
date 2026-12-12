@@ -3,10 +3,10 @@
     <PageHeader
       title="App access"
       subtitle="Who can sign in to which app. The full app (/#/) stays open to everyone as today."
-      back="/people"
-      back-label="Back to people"
+      back="/settings"
+      back-label="Back to settings"
     >
-      <RouterLink v-if="p.roles" to="/roles" class="v2-btn">
+      <RouterLink v-if="p.roles" to="/settings/roles" class="v2-btn">
         All permissions
       </RouterLink>
     </PageHeader>

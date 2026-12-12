@@ -1,6 +1,6 @@
 // v2 front desk app at /v2/staff. New screens set meta.screen; everything else
 // is the current app's page at the same path, so no flow is lost.
-import { House, LayoutGrid, PackagePlus, Receipt, Search, ShoppingCart, UserRoundPlus, Users, WalletCards } from 'lucide-vue-next';
+import { House, LayoutGrid, PackagePlus, Receipt, ShoppingCart, UserRoundPlus, Users, WalletCards } from 'lucide-vue-next';
 import { bootV2App } from '../common/boot';
 import { legacyRoutes, only, without } from '../common/legacyPages';
 
@@ -45,12 +45,12 @@ bootV2App({
         const p = ctx.permissions || {};
         return [
             // Design order: New member, Payment, Sell, Expense, then the rest.
+            // Finding a member is the search bar on Today and on Members.
             p.membersCreate && { id: 'member', label: 'New member', icon: UserRoundPlus, tone: 'ok', handler: () => router.push('/members/new') },
             p.paymentsManage && { id: 'payment', label: 'Payment', icon: WalletCards, tone: 'ac', handler: () => router.push('/accounting/payments/membership') },
             p.salesCreate && { id: 'sale', label: 'Sell', icon: ShoppingCart, tone: 'ac', handler: () => router.push('/sales/new') },
             p.expenses && { id: 'expense', label: 'Expense', icon: Receipt, tone: 'warn', handler: () => router.push('/accounting/expenses/new') },
             p.inventoryStock && { id: 'stock', label: 'Add stock', icon: PackagePlus, tone: 'new', handler: () => router.push('/inventory/stock/new') },
-            (p.members || p.membersList) && { id: 'find', label: 'Find member', icon: Search, handler: () => router.push({ path: '/members', query: { focus: 'search', open: Date.now() } }) },
         ].filter(Boolean);
     },
     quickExtras: { doors: true, calculator: true },

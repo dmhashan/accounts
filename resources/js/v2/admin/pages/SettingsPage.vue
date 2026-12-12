@@ -71,7 +71,8 @@ const groups = computed(() => {
       items: [
         item(p.paymentPlansManage, 'Payment plans', 'Membership plans and prices', '/settings/payments-plans', WalletCards),
         item(p.paymentMethodsManage, 'Payment methods', 'Cash, card, transfer and more', '/settings/payments-methods', CreditCard),
-        item(p.accountsManage, 'Accounts', 'Cash, bank and card accounts', '/settings/accounts', Landmark),
+        // Accounts open from Money; they stay here only for people who cannot open Money.
+        item(p.accountsManage && !p.accounts, 'Accounts', 'Cash, bank and card accounts', '/settings/accounts', Landmark),
         item(p.vouchersManage, 'Vouchers', 'Gift and discount vouchers', '/settings/vouchers', Ticket),
       ],
     },

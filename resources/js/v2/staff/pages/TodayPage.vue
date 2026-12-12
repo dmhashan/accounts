@@ -74,28 +74,6 @@
         />
       </div>
 
-      <div class="v2-qa-grid">
-        <RouterLink v-if="p.paymentsManage" to="/accounting/payments/membership" class="v2-qa">
-          <LeadIcon :icon="CreditCard" tone="ac" />Payment
-        </RouterLink>
-        <RouterLink v-if="p.salesCreate" to="/sales/new" class="v2-qa">
-          <LeadIcon :icon="ShoppingCart" tone="ac" />Sell
-        </RouterLink>
-        <RouterLink v-if="p.expenses" to="/accounting/expenses/new" class="v2-qa">
-          <LeadIcon :icon="Receipt" tone="warn" />Expense
-        </RouterLink>
-        <button
-          v-if="p.settingsBiometric"
-          type="button"
-          class="v2-qa"
-          @click="openQuick"
-        >
-          <LeadIcon :icon="DoorOpen" tone="info" />Door
-        </button>
-        <RouterLink v-else-if="p.membersCreate" to="/members/new" class="v2-qa">
-          <LeadIcon :icon="UserPlus" tone="ok" />Member
-        </RouterLink>
-      </div>
 
       <section class="v2-card flush" aria-labelledby="renewals-title">
         <div class="v2-card-head">
@@ -145,12 +123,12 @@
 
 <script setup>
 // v2 front desk Today, laid out as the design's Staff-Today screen: greeting,
-// member search, four stats, four quick actions and the renewals due list.
+// member search, four stats and the renewals due list. Payment, Sell, Expense
+// and the door live in the + button, so they are not repeated here.
 import { computed, inject, onMounted, ref } from 'vue';
-import { Banknote, CalendarCheck, CreditCard, DoorOpen, Receipt, ScanLine, Search, ShoppingCart, UserCheck, UserPlus } from 'lucide-vue-next';
+import { Banknote, CalendarCheck, ScanLine, Search, UserCheck, UserPlus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
-import LeadIcon from '../../common/components/LeadIcon.vue';
 import DataTable from '../../common/components/DataTable.vue';
 import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
@@ -158,7 +136,6 @@ import StatTile from '../../common/components/StatTile.vue';
 import { errorMessage, greeting, plural, shortDate } from '../../common/format';
 
 const ctx = useAppContext();
-const openQuick = inject('v2OpenQuick', () => {});
 const openAccount = inject('v2OpenAccount', () => {});
 const p = computed(() => ctx.permissions || {});
 const userName = computed(() => ctx.user?.name || 'Me');

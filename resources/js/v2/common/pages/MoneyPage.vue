@@ -1,7 +1,8 @@
 <template>
   <div>
     <PageHeader title="Money" :subtitle="showAccounts ? subtitle : ''" :search="showAccounts">
-      <RouterLink v-if="p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn sm">
+      <!-- Admin closes the day from Reports; the front desk keeps it here -->
+      <RouterLink v-if="!showAccounts && p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn sm">
         <FileClock :size="16" aria-hidden="true" /> Close day
       </RouterLink>
       <RouterLink v-if="showAccounts && p.paymentsManage" to="/accounting/payments/membership" class="v2-btn primary">
@@ -52,9 +53,6 @@
       <div v-if="!showAccounts" class="v2-row" style="gap: 8px">
         <RouterLink v-if="p.paymentsManage" to="/accounting/payments/new" class="v2-btn sm">
           <Plus :size="16" aria-hidden="true" /> Other payment
-        </RouterLink>
-        <RouterLink v-if="p.expenses" to="/accounting/expenses/new" class="v2-btn sm">
-          <Receipt :size="16" aria-hidden="true" /> Add expense
         </RouterLink>
       </div>
 
@@ -117,7 +115,7 @@
 // a form uses the current app's screens at the same paths.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeftRight, Banknote, FileClock, Landmark, Plus, Receipt, ShoppingBag, Ticket, WalletCards } from 'lucide-vue-next';
+import { ArrowLeftRight, Banknote, FileClock, Landmark, Plus, Receipt, ShoppingBag, WalletCards } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import DataTable from '../components/DataTable.vue';
@@ -149,7 +147,6 @@ const extraLinks = computed(() => {
     p.value.accounts && { label: 'Accounts', to: '/settings/accounts', icon: Landmark },
     p.value.accountsTransfers && { label: 'Transfers', to: '/accounting/transfers', icon: ArrowLeftRight },
     p.value.accountsTransactions && { label: 'Transactions', to: '/accounting/transactions', icon: Banknote },
-    p.value.vouchersManage && { label: 'Vouchers', to: '/settings/vouchers', icon: Ticket },
   ].filter(Boolean);
 });
 
