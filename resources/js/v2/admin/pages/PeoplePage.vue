@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="People" subtitle="Staff, attendance and payroll" search>
+    <PageHeader title="People" search>
       <RouterLink
         v-if="p.employeesManage"
         to="/employees/new"

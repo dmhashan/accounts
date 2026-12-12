@@ -32,7 +32,8 @@
         </button>
       </div>
 
-      <template v-if="moreNav.length">
+      <!-- Phones only: tablets and desktops show these in the side menu -->
+      <div v-if="moreNav.length" class="v2-sheet-more">
         <div class="v2-section-label">
           More in {{ roleApp.name }}
         </div>
@@ -46,7 +47,7 @@
           <component :is="item.icon" :size="20" aria-hidden="true" />
           <span class="v2-strong">{{ item.label }}</span>
         </RouterLink>
-      </template>
+      </div>
 
       <div class="v2-section-label">
         Switch app

@@ -13,7 +13,7 @@
       </RouterLink>
     </PageHeader>
 
-    <div class="v2-page v2-stack" style="gap: 14px">
+    <div class="v2-page v2-stack">
       <div
         class="v2-seg"
         :class="{ fit: showAccounts }"

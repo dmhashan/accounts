@@ -1,17 +1,7 @@
 <template>
   <div>
     <PageHeader title="More" />
-    <div class="v2-page v2-stack" style="gap: 16px">
-      <section class="v2-card" aria-label="You">
-        <div class="v2-row" style="flex-wrap: nowrap; gap: 12px">
-          <MemberAvatar :name="userName" :px="48" tone="ac" />
-          <div style="min-width: 0">
-            <b style="display: block; font-size: 16px">{{ userName }}</b>
-            <small class="v2-muted">Front desk · {{ ctx.tenant?.name || 'Gym' }}</small>
-          </div>
-        </div>
-      </section>
-
+    <div class="v2-page v2-stack">
       <template v-for="group in groups" :key="group.label">
         <section v-if="group.items.length" class="v2-card flush" :aria-label="group.label">
           <h2 class="v2-group-title">
@@ -38,8 +28,8 @@
         <button type="button" class="v2-list-item v2-row-btn" @click="openAccount">
           <LeadIcon :icon="ArrowLeftRight" tone="nu" />
           <span class="v2-list-main">
-            <span class="v2-list-title" style="display: block">Switch app, dark mode, sign out</span>
-            <span class="v2-list-sub" style="display: block">Open another app or change how this one looks</span>
+            <span class="v2-list-title" style="display: block">{{ ctx.user?.name || 'Your account' }}</span>
+            <span class="v2-list-sub" style="display: block">Switch app, dark mode, sign out</span>
           </span>
           <ChevronRight :size="18" class="v2-list-chev" aria-hidden="true" />
         </button>
@@ -56,12 +46,10 @@ import { ArrowLeftRight, ChevronRight, Boxes, ClipboardCheck, ClipboardList, Fil
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import LeadIcon from '../../common/components/LeadIcon.vue';
 import ListRow from '../../common/components/ListRow.vue';
-import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 
 const ctx = useAppContext();
 const p = computed(() => ctx.permissions || {});
-const userName = computed(() => ctx.user?.name || 'Me');
 // Same check as the Money tab in staff/main.js.
 const hasMoney = computed(() => Boolean(p.value.payments || p.value.paymentsManage || p.value.expenses));
 const openAccount = inject('v2OpenAccount', () => {});

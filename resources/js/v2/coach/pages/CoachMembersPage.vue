@@ -2,7 +2,7 @@
   <div>
     <PageHeader :title="pageTitle" :subtitle="pageSub" />
 
-    <div class="v2-page v2-stack" style="gap: 12px">
+    <div class="v2-page v2-stack">
       <div class="v2-seg" role="tablist" :aria-label="meals ? 'Meal plans' : 'Which members'">
         <button
           v-for="option in scopes"

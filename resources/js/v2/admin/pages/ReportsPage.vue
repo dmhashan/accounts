@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="Reports" subtitle="Pick a report. Each opens with today's numbers." search />
+    <PageHeader title="Reports" search />
     <div class="v2-page">
       <div v-if="items.length" class="v2-cols3">
         <RouterLink
