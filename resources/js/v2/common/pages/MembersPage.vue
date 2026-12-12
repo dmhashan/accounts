@@ -22,7 +22,7 @@
       </RouterLink>
     </PageHeader>
 
-    <div class="v2-page v2-stack" style="gap: 12px">
+    <div class="v2-page v2-stack">
       <label class="v2-search">
         <Search :size="18" aria-hidden="true" />
         <span class="v2-sr-only">Search members</span>

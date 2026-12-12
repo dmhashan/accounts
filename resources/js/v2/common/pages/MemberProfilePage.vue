@@ -25,7 +25,7 @@
       </div>
     </PageHeader>
 
-    <div class="v2-page v2-stack" style="gap: 14px">
+    <div class="v2-page v2-stack">
       <p v-if="loadError" class="v2-error" role="alert">
         {{ loadError }}
       </p>
@@ -104,7 +104,7 @@
           </button>
         </nav>
 
-        <div v-if="activeTab === 'overview'" class="v2-stack" style="gap: 14px">
+        <div v-if="activeTab === 'overview'" class="v2-stack">
           <div class="v2-grid-3">
             <div class="v2-mini">
               <small>Plan</small>
