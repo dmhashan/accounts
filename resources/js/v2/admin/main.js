@@ -1,6 +1,6 @@
 // v2 admin app at /v2/admin. New screens set meta.screen; everything else is the
 // current app's page at the same path, so no flow is lost.
-import { BadgeDollarSign, BarChart3, Boxes, Home, Settings, Sparkles, Users, UsersRound, WalletCards } from 'lucide-vue-next';
+import { BarChart3, Boxes, Home, Settings, Sparkles, Users, UsersRound, WalletCards } from 'lucide-vue-next';
 import { bootV2App } from '../common/boot';
 import { assistantRoutes, legacyRoutes, without } from '../common/legacyPages';
 
@@ -26,7 +26,10 @@ bootV2App({
         { path: '/payroll', component: PayrollPage, meta: { title: 'Payroll', screen: true } },
         { path: '/app-access', component: AppAccessPage, meta: { title: 'App access', screen: true } },
         { path: '/insights', component: ReportsPage, meta: { title: 'Reports', screen: true } },
-        { path: '/settings-home', component: SettingsPage, meta: { title: 'Settings', screen: true } },
+        // Settings opens the full settings home. The current app's /settings
+        // page only lists users, so users moved to /settings/users.
+        { path: '/settings', component: SettingsPage, meta: { title: 'Settings', screen: true } },
+        { path: '/settings-home', redirect: '/settings' },
         ...assistantRoutes(),
         ...without(legacyRoutes.members(), ['/members', '/members/:id']),
         ...legacyRoutes.employees(),
@@ -37,22 +40,23 @@ bootV2App({
         ...legacyRoutes.products(),
         ...legacyRoutes.stock(),
         ...legacyRoutes.reports(),
-        ...legacyRoutes.settings(),
+        ...without(legacyRoutes.settings(), ['/settings']),
     ],
     nav: (ctx) => {
         const p = ctx.permissions || {};
         const hasSettings = p.settings || p.users || p.roles || p.accountsManage || p.paymentPlansManage
             || p.paymentMethodsManage || p.notifications || p.events || p.vouchersManage || p.formsManage || p.campaigns;
+        // Side menu order and phone tabs follow the v2 design: Home, People,
+        // Money and Reports on the phone tab bar, the rest under More.
         return [
-            { label: 'Home', to: '/', icon: Home, section: 'Overview' },
-            p.dashboard && { label: 'Assistant', to: '/chatbot', icon: Sparkles, section: 'Overview', desktopOnly: true },
-            (p.members || p.membersList) && { label: 'Members', to: '/members', icon: UsersRound, section: 'Gym', match: ['/members', '/wallet-topups'] },
-            (p.payments || p.paymentsManage || p.expenses || p.accounts) && { label: 'Money', to: '/money', icon: WalletCards, section: 'Gym', match: ['/money', '/accounting', '/sales', '/settings/accounts', '/settings/vouchers'] },
-            (p.inventoryProducts || p.inventoryStock) && { label: 'Inventory', to: p.inventoryProducts ? '/inventory' : '/inventory/stock', icon: Boxes, section: 'Gym', match: ['/inventory'] },
-            (p.employeesManage || p.employeePaySheetsManage) && { label: 'People', to: '/people', icon: Users, section: 'Team', match: ['/people', '/employees', '/payroll'] },
-            p.employeePaySheetsManage && { label: 'Payroll', to: '/payroll', icon: BadgeDollarSign, section: 'Team', desktopOnly: true },
-            (p.reports || p.stats || p.activity) && { label: 'Reports', to: '/insights', icon: BarChart3, section: 'Business', match: ['/insights', '/reports', '/stats', '/activity'] },
-            hasSettings && { label: 'Settings', to: '/settings-home', icon: Settings, section: 'Business', match: ['/settings-home', '/settings', '/users', '/roles', '/app-access'] },
+            { label: 'Home', to: '/', icon: Home, tab: 1 },
+            (p.members || p.membersList) && { label: 'Members', to: '/members', icon: UsersRound, match: ['/members', '/wallet-topups'] },
+            (p.employeesManage || p.employeePaySheetsManage) && { label: 'People', to: '/people', icon: Users, tab: 2, match: ['/people', '/employees', '/payroll'] },
+            (p.payments || p.paymentsManage || p.expenses || p.accounts) && { label: 'Money', to: '/money', icon: WalletCards, tab: 3, match: ['/money', '/accounting', '/sales', '/settings/accounts', '/settings/vouchers'] },
+            (p.inventoryProducts || p.inventoryStock) && { label: 'Inventory', to: p.inventoryProducts ? '/inventory' : '/inventory/stock', icon: Boxes, match: ['/inventory'] },
+            (p.reports || p.stats || p.activity) && { label: 'Reports', to: '/insights', icon: BarChart3, tab: 4, match: ['/insights', '/reports', '/stats', '/activity'] },
+            hasSettings && { label: 'Settings', to: '/settings', icon: Settings, match: ['/settings', '/users', '/roles', '/app-access'] },
+            p.dashboard && { label: 'Assistant', to: '/chatbot', icon: Sparkles, phoneOnly: true },
         ].filter(Boolean);
     },
 });

@@ -1,61 +1,67 @@
 <template>
   <div>
-    <ScreenHero :title="member?.name || 'Member'" :subtitle="heroSub">
-      <template #lead>
-        <RouterLink to="/members" class="v2-btn sm on-hero" aria-label="Back to members">
-          <ChevronLeft :size="18" aria-hidden="true" />
-        </RouterLink>
-        <span v-if="member" class="v2-mini-avatar" style="width: 52px; height: 52px; background: #fff; font-size: 17px">
-          <img v-if="member.photo_url" :src="member.photo_url" alt="" />
-          <span v-else>{{ initials(member.name) }}</span>
-        </span>
-      </template>
-      <template #actions>
-        <button
-          v-if="member && !isMine"
-          type="button"
-          class="v2-btn on-hero"
-          :disabled="claiming"
-          @click="claim"
-        >
-          <UserPlus :size="18" aria-hidden="true" /> {{ claiming ? 'Saving…' : 'Take on as my member' }}
-        </button>
-        <RouterLink v-if="member" :to="`/members/${member.id}/check-in`" class="v2-btn light">
-          <ClipboardPlus :size="18" aria-hidden="true" /> New check-in
-        </RouterLink>
-      </template>
-    </ScreenHero>
+    <PageHeader title="Member" back="/members" back-label="Back to members" />
 
     <div class="v2-body">
       <p v-if="error" class="v2-error">
         {{ error }}
       </p>
+      <div v-if="loading && !member" class="v2-skeleton" style="height: 140px" />
 
-      <div class="v2-grid">
-        <StatCard
-          label="Weight"
-          :value="latest ? `${latest.weight} kg` : '—'"
-          :note="weightChangeNote"
-          :loading="loading"
-        />
-        <StatCard
-          label="Check-ins"
-          :value="checkIns.length"
-          :note="latest ? `Last on ${shortDate(latest.measurement_date)}` : 'None yet'"
-          :loading="loading"
-        />
-        <StatCard
-          label="Visits"
-          :value="data?.stats?.visits_30_days ?? '—'"
-          note="Last 30 days"
-          :loading="loading"
-        />
-        <StatCard
-          label="Last visit"
-          :value="data?.stats?.last_visit ? shortDate(data.stats.last_visit) : '—'"
-          :note="member?.coach ? `Coach ${member.coach.name}` : 'No coach yet'"
-          :loading="loading"
-        />
+      <section v-if="member" class="v2-card" aria-label="Member">
+        <div class="v2-row" style="flex-wrap: nowrap; gap: 14px">
+          <MemberAvatar :name="member.name" :photo="member.photo_url" :px="56" />
+          <div style="min-width: 0; flex: 1">
+            <h1 style="margin: 0; font-size: 18px; font-weight: 700">
+              {{ member.name }}
+            </h1>
+            <p class="v2-sm v2-muted" style="margin: 2px 0 0">
+              {{ heroSub }}
+            </p>
+          </div>
+        </div>
+        <div class="v2-row" style="margin-top: 14px; gap: 8px">
+          <button
+            v-if="!isMine"
+            type="button"
+            class="v2-btn"
+            :disabled="claiming"
+            @click="claim"
+          >
+            <UserPlus :size="18" aria-hidden="true" /> {{ claiming ? 'Saving…' : 'Take on as my member' }}
+          </button>
+          <RouterLink :to="`/members/${member.id}/check-in`" class="v2-btn primary">
+            <ClipboardPlus :size="18" aria-hidden="true" /> New check-in
+          </RouterLink>
+          <RouterLink
+            v-if="p.workoutAssignments"
+            :to="{ path: '/workout/assignments/new', query: { member_id: member.id } }"
+            class="v2-btn t"
+          >
+            <Dumbbell :size="18" aria-hidden="true" /> Assign workout
+          </RouterLink>
+        </div>
+      </section>
+
+      <div class="v2-grid v2-grid-4">
+        <div class="v2-mini">
+          <small>Weight</small>
+          <b>{{ latest ? `${latest.weight} kg` : '—' }}</b>
+          <small v-if="weightChangeNote">{{ weightChangeNote }}</small>
+        </div>
+        <div class="v2-mini">
+          <small>Check-ins</small>
+          <b>{{ checkIns.length }}</b>
+        </div>
+        <div class="v2-mini">
+          <small>Visits</small>
+          <b>{{ data?.stats?.visits_30_days ?? '—' }}</b>
+          <small>Last 30 days</small>
+        </div>
+        <div class="v2-mini">
+          <small>Last</small>
+          <b>{{ data?.stats?.last_visit ? shortDate(data.stats.last_visit) : '—' }}</b>
+        </div>
       </div>
 
       <section class="v2-card" aria-labelledby="trend-title">
@@ -220,13 +226,13 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { ChevronLeft, ChevronRight, ClipboardPlus, UserPlus } from 'lucide-vue-next';
+import { ChevronRight, ClipboardPlus, Dumbbell, UserPlus } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
 import LineChart from '../../common/components/LineChart.vue';
-import ScreenHero from '../../common/components/ScreenHero.vue';
-import StatCard from '../../common/components/StatCard.vue';
-import { errorMessage, initials, shortDate } from '../../common/format';
+import MemberAvatar from '../../common/components/MemberAvatar.vue';
+import PageHeader from '../../common/components/PageHeader.vue';
+import { errorMessage, shortDate } from '../../common/format';
 
 const route = useRoute();
 const ctx = useAppContext();

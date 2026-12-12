@@ -1,73 +1,104 @@
 <template>
-  <div class="v2-page">
-    <PageHeader title="Money" :subtitle="subtitle">
-      <RouterLink v-if="p.paymentsManage" to="/accounting/payments/membership" class="v2-btn primary">
+  <div>
+    <PageHeader title="Money" :subtitle="showAccounts ? subtitle : ''" :search="showAccounts">
+      <RouterLink v-if="p.reportsDailySummary" to="/reports/daily-summary" class="v2-btn sm">
+        <FileClock :size="16" aria-hidden="true" /> Close day
+      </RouterLink>
+      <RouterLink v-if="showAccounts && p.paymentsManage" to="/accounting/payments/membership" class="v2-btn primary">
         <WalletCards :size="18" aria-hidden="true" /> Membership payment
       </RouterLink>
-      <RouterLink v-if="p.paymentsManage" to="/accounting/payments/new" class="v2-btn">
+      <RouterLink v-if="showAccounts && p.paymentsManage" to="/accounting/payments/new" class="v2-btn">
         <Plus :size="18" aria-hidden="true" /> Other payment
-      </RouterLink>
-      <RouterLink v-if="p.expenses" to="/accounting/expenses/new" class="v2-btn">
-        <Receipt :size="18" aria-hidden="true" /> Expense
       </RouterLink>
     </PageHeader>
 
-    <div class="v2-seg" role="tablist" aria-label="Money">
-      <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        type="button"
-        role="tab"
-        :aria-selected="active === tab.id ? 'true' : 'false'"
-        :class="{ 'is-on': active === tab.id }"
-        @click="setTab(tab.id)"
+    <div class="v2-page v2-stack" style="gap: 14px">
+      <div
+        class="v2-seg"
+        :class="{ fit: showAccounts }"
+        role="tablist"
+        aria-label="Money"
       >
-        {{ tab.label }}
-      </button>
-    </div>
-
-    <div v-if="extraLinks.length" class="v2-row">
-      <RouterLink
-        v-for="link in extraLinks"
-        :key="link.to"
-        :to="link.to"
-        class="v2-btn sm"
-      >
-        <component :is="link.icon" :size="16" aria-hidden="true" /> {{ link.label }}
-      </RouterLink>
-    </div>
-
-    <p v-if="loadError" class="v2-error" role="alert">
-      {{ loadError }}
-    </p>
-
-    <section class="v2-card flush" :aria-label="currentTab?.label">
-      <div v-if="loading && !rows.length" style="padding: 16px">
-        <div class="v2-skeleton" style="height: 160px" />
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="active === tab.id ? 'true' : 'false'"
+          :class="{ 'is-on': active === tab.id }"
+          @click="setTab(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
       </div>
-      <p v-else-if="!rows.length" class="v2-empty">
-        {{ currentTab?.empty }}
+
+      <section v-if="today" class="v2-card" aria-label="Today so far">
+        <div class="v2-grid-3">
+          <div>
+            <small class="v2-muted">In today</small>
+            <b class="v2-num v2-ok" style="display: block; font-size: 18px">{{ money(today.totals.collected) }}</b>
+          </div>
+          <div>
+            <small class="v2-muted">Out today</small>
+            <b class="v2-num v2-bad" style="display: block; font-size: 18px">{{ money(today.totals.expenses) }}</b>
+          </div>
+          <div>
+            <small class="v2-muted">Cash in till</small>
+            <b class="v2-num" style="display: block; font-size: 18px">{{ money((today.totals.collected || 0) - (today.totals.expenses || 0)) }}</b>
+          </div>
+        </div>
+      </section>
+
+      <div v-if="!showAccounts" class="v2-row" style="gap: 8px">
+        <RouterLink v-if="p.paymentsManage" to="/accounting/payments/new" class="v2-btn sm">
+          <Plus :size="16" aria-hidden="true" /> Other payment
+        </RouterLink>
+        <RouterLink v-if="p.expenses" to="/accounting/expenses/new" class="v2-btn sm">
+          <Receipt :size="16" aria-hidden="true" /> Add expense
+        </RouterLink>
+      </div>
+
+      <div v-if="extraLinks.length" class="v2-row">
+        <RouterLink
+          v-for="link in extraLinks"
+          :key="link.to"
+          :to="link.to"
+          class="v2-btn sm"
+        >
+          <component :is="link.icon" :size="16" aria-hidden="true" /> {{ link.label }}
+        </RouterLink>
+      </div>
+
+      <p v-if="loadError" class="v2-error" role="alert">
+        {{ loadError }}
       </p>
-      <RouterLink
-        v-for="row in rows"
-        :key="`${row.kind}-${row.id}`"
-        :to="row.to"
-        class="v2-list-item"
-      >
-        <span class="v2-mini-avatar" :style="iconStyle(row)">
-          <component :is="row.icon" :size="18" aria-hidden="true" />
-        </span>
-        <span class="v2-list-main">
-          <span class="v2-list-title" style="display: block">{{ row.title }}</span>
-          <span class="v2-list-sub" style="display: block">{{ row.sub }}</span>
-        </span>
-        <span class="v2-list-end">
-          <span class="v2-strong v2-num" :class="row.amount < 0 ? 'v2-bad' : ''">{{ money(row.amount) }}</span>
-          <span v-if="row.badge" class="v2-badge" :class="row.badgeTone">{{ row.badge }}</span>
-        </span>
-      </RouterLink>
-      <ListPager :meta="meta" :loading="loading" @page="load" />
-    </section>
+
+      <section class="v2-card flush" :aria-label="currentTab?.label">
+        <div v-if="loading && !rows.length" style="padding: 16px">
+          <div class="v2-skeleton" style="height: 160px" />
+        </div>
+        <p v-else-if="!rows.length" class="v2-empty">
+          {{ currentTab?.empty }}
+        </p>
+        <RouterLink
+          v-for="row in rows"
+          :key="`${row.kind}-${row.id}`"
+          :to="row.to"
+          class="v2-list-item"
+        >
+          <LeadIcon :icon="row.icon" :tone="row.tone" />
+          <span class="v2-list-main">
+            <span class="v2-list-title" style="display: block">{{ row.title }}</span>
+            <span class="v2-list-sub" style="display: block">{{ row.sub }}</span>
+          </span>
+          <span class="v2-list-end">
+            <span class="v2-strong v2-num" :class="row.amount < 0 ? 'v2-bad' : ''">{{ money(row.amount) }}</span>
+            <span v-if="row.badge" class="v2-badge" :class="`v2-tone-${row.badgeTone}`"><i />{{ row.badge }}</span>
+          </span>
+        </RouterLink>
+        <ListPager :meta="meta" :loading="loading" @page="load" />
+      </section>
+    </div>
   </div>
 </template>
 
@@ -77,9 +108,10 @@
 // a form uses the current app's screens at the same paths.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ArrowLeftRight, Banknote, Landmark, Plus, Receipt, ShoppingBag, Ticket, WalletCards } from 'lucide-vue-next';
+import { ArrowLeftRight, Banknote, FileClock, Landmark, Plus, Receipt, ShoppingBag, Ticket, WalletCards } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import LeadIcon from '../components/LeadIcon.vue';
 import PageHeader from '../components/PageHeader.vue';
 import ListPager from '../components/ListPager.vue';
 import { errorMessage, money, plural, shortDate } from '../format';
@@ -118,6 +150,17 @@ const meta = ref(null);
 const loading = ref(false);
 const loadError = ref('');
 let seq = 0;
+// Today's in, out and till for the front desk (design: Staff-Money summary).
+const today = ref(null);
+
+async function loadToday() {
+  if (props.showAccounts) return;
+  try {
+    today.value = await apiRequest('/api/staff/today');
+  } catch {
+    today.value = null;
+  }
+}
 
 const subtitle = computed(() => (meta.value ? plural(meta.value.total, active.value === 'expenses' ? 'expense' : active.value === 'sales' ? 'sale' : 'payment') : ''));
 
@@ -201,15 +244,8 @@ function setTab(id) {
   load();
 }
 
-const TONES = {
-  ok: { background: 'var(--v2-ok-bg)', color: 'var(--v2-ok)' },
-  bad: { background: 'var(--v2-bad-bg)', color: 'var(--v2-bad)' },
-  info: { background: 'var(--v2-info-bg)', color: 'var(--v2-info)' },
-};
-
-function iconStyle(row) {
-  return TONES[row.tone] || null;
-}
-
-onMounted(load);
+onMounted(() => {
+  load();
+  loadToday();
+});
 </script>

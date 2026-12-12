@@ -1,12 +1,11 @@
 <template>
   <div>
-    <ScreenHero title="New check-in" :subtitle="member ? `${member.name}${latest ? ` · last on ${shortDate(latest.measurement_date)}` : ''}` : ''">
-      <template #lead>
-        <RouterLink :to="`/members/${route.params.id}`" class="v2-btn sm on-hero" aria-label="Back to member">
-          <ChevronLeft :size="18" aria-hidden="true" />
-        </RouterLink>
-      </template>
-    </ScreenHero>
+    <PageHeader
+      title="New check-in"
+      :subtitle="member ? `${member.name}${latest ? ` · last on ${shortDate(latest.measurement_date)}` : ''}` : ''"
+      :back="`/members/${route.params.id}`"
+      back-label="Back to member"
+    />
 
     <div class="v2-body" style="max-width: 720px">
       <p v-if="loadError" class="v2-error">
@@ -112,9 +111,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ChevronLeft } from 'lucide-vue-next';
 import { apiRequest } from '../../../spa/composables/useApiClient';
-import ScreenHero from '../../common/components/ScreenHero.vue';
+import PageHeader from '../../common/components/PageHeader.vue';
 import { errorMessage, shortDate, todayIso } from '../../common/format';
 
 const route = useRoute();

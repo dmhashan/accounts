@@ -1,49 +1,87 @@
 <template>
-  <div class="v2-page">
-    <PageHeader title="More" subtitle="Everything else the front desk does" />
-
-    <template v-for="group in groups" :key="group.label">
-      <section v-if="group.items.length" :aria-label="group.label">
-        <div class="v2-section-label" style="margin-top: 0">
-          {{ group.label }}
-        </div>
-        <div class="v2-tiles">
-          <RouterLink
-            v-for="item in group.items"
-            :key="item.to"
-            :to="item.to"
-            class="v2-tile"
-          >
-            <span class="v2-action-icon" :class="item.tone"><component :is="item.icon" :size="20" aria-hidden="true" /></span>
-            <span>
-              <span class="v2-tile-title" style="display: block">{{ item.label }}</span>
-              <span class="v2-tile-sub" style="display: block">{{ item.note }}</span>
-            </span>
-          </RouterLink>
+  <div>
+    <PageHeader title="More" />
+    <div class="v2-page v2-stack" style="gap: 16px">
+      <section class="v2-card" aria-label="You">
+        <div class="v2-row" style="flex-wrap: nowrap; gap: 12px">
+          <MemberAvatar :name="userName" :px="48" tone="ac" />
+          <div style="min-width: 0">
+            <b style="display: block; font-size: 16px">{{ userName }}</b>
+            <small class="v2-muted">Front desk · {{ ctx.tenant?.name || 'Gym' }}</small>
+          </div>
         </div>
       </section>
-    </template>
 
-    <p class="v2-sm v2-muted">
-      The door buttons and the calculator are under the + button. Switch app, dark mode and sign out are under your initials at the top.
-    </p>
+      <template v-for="group in groups" :key="group.label">
+        <section v-if="group.items.length" class="v2-card flush" :aria-label="group.label">
+          <h2 class="v2-group-title">
+            {{ group.label }}
+          </h2>
+          <ListRow
+            v-for="item in group.items"
+            :key="item.to"
+            :title="item.label"
+            :sub="item.note"
+            :to="item.to"
+          >
+            <template #lead>
+              <LeadIcon :icon="item.icon" :tone="item.tone || 'nu'" />
+            </template>
+          </ListRow>
+          <button
+            v-if="group.tools"
+            type="button"
+            class="v2-list-item v2-row-btn"
+            @click="openQuick"
+          >
+            <LeadIcon :icon="Calculator" tone="info" />
+            <span class="v2-list-main">
+              <span class="v2-list-title" style="display: block">Calculator and doors</span>
+              <span class="v2-list-sub" style="display: block">Unlock the front door or work out a sum</span>
+            </span>
+            <ChevronRight :size="18" class="v2-list-chev" aria-hidden="true" />
+          </button>
+        </section>
+      </template>
+
+      <section class="v2-card flush" aria-label="Account">
+        <h2 class="v2-group-title">
+          Account
+        </h2>
+        <button type="button" class="v2-list-item v2-row-btn" @click="openAccount">
+          <LeadIcon :icon="ArrowLeftRight" tone="nu" />
+          <span class="v2-list-main">
+            <span class="v2-list-title" style="display: block">Switch app, dark mode, sign out</span>
+            <span class="v2-list-sub" style="display: block">Open another app or change how this one looks</span>
+          </span>
+          <ChevronRight :size="18" class="v2-list-chev" aria-hidden="true" />
+        </button>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup>
-// Front desk "More" (v2 design: More). Links open the current app's screens at
+// Front desk "More", laid out as the design's Staff-More screen. Links open the current app's screens at
 // the same paths, so stock, sales history and daily summaries keep a home here.
-import { computed } from 'vue';
-import { Boxes, ClipboardCheck, ClipboardList, FileClock, LayoutDashboard, PackagePlus, ShoppingBag, Store, UserRoundPlus, Users } from 'lucide-vue-next';
+import { computed, inject } from 'vue';
+import { ArrowLeftRight, Calculator, ChevronRight, Boxes, ClipboardCheck, ClipboardList, FileClock, LayoutDashboard, PackagePlus, ShoppingBag, Store, UserRoundPlus, Users } from 'lucide-vue-next';
 import { useAppContext } from '../../../spa/composables/useAppContext';
+import LeadIcon from '../../common/components/LeadIcon.vue';
+import ListRow from '../../common/components/ListRow.vue';
+import MemberAvatar from '../../common/components/MemberAvatar.vue';
 import PageHeader from '../../common/components/PageHeader.vue';
 
 const ctx = useAppContext();
 const p = computed(() => ctx.permissions || {});
+const userName = computed(() => ctx.user?.name || 'Me');
+const openQuick = inject('v2OpenQuick', () => {});
+const openAccount = inject('v2OpenAccount', () => {});
 
 const groups = computed(() => [
   {
-    label: 'Sales and stock',
+    label: 'Front desk',
+    tools: true,
     items: [
       (p.value.salesOutstanding || p.value.salesPaid || p.value.sales) && { label: 'Sales', note: 'Past sales and money still owed', to: '/sales', icon: ShoppingBag, tone: 'warn' },
       p.value.inventoryStock && { label: 'Stock', note: 'Stock in and stock entries', to: '/inventory/stock', icon: Boxes, tone: 'new' },
@@ -56,8 +94,8 @@ const groups = computed(() => [
   {
     label: 'End of day',
     items: [
-      p.value.reportsDailySummary && { label: 'Daily summary', note: 'Close the day and count the cash', to: '/reports/daily-summary', icon: FileClock, tone: 'bad' },
-      p.value.reportsDailySummary && { label: 'Past summaries', note: 'Earlier days', to: '/reports/daily-summary/history', icon: FileClock },
+      p.value.reportsDailySummary && { label: 'Close the day', note: 'Count the cash and close today', to: '/reports/daily-summary', icon: FileClock, tone: 'bad' },
+      p.value.reportsDailySummary && { label: 'Daily summaries', note: 'Earlier days', to: '/reports/daily-summary/history', icon: FileClock },
     ].filter(Boolean),
   },
   {
